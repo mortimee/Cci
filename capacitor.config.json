@@ -1,0 +1,8 @@
+{
+  "appId": "com.clearline.app",
+  "appName": "Clearline",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

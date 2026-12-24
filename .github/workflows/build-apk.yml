@@ -9,7 +9,6 @@ on:
 
 jobs:
   build-apk:
-  
     runs-on: ubuntu-latest
 
     steps:
@@ -37,8 +36,13 @@ jobs:
     - name: Setup Android SDK
       uses: android-actions/setup-android@v3
 
-    - name: Add Capacitor Android Platform
-      run: npx cap add android --no-interactivity || npx cap sync android
+    - name: Add or Sync Capacitor Android Platform
+      run: |
+        if [ -d "android" ]; then
+          npx cap sync android
+        else
+          npx cap add android
+        fi
 
     - name: Build Android Debug APK
       run: |
