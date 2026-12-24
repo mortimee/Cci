@@ -87,21 +87,10 @@ export interface AppActivity {
   backgroundRestricted: boolean;
   exemptFromClearAll: boolean;
   isSystem: boolean;
+  isLaunchable?: boolean;
   clearedAt?: string;
   processes: BackgroundProcess[];
   events: ActivityEvent[];
-}
-
-export interface DeviceProfile {
-  id: string;
-  name: string;
-  osVersion: string;
-  totalRamMb: number;
-  osReservedRamMb: number;
-  storageTotalGb: number;
-  batteryLevel: number;
-  lastSyncedLabel: string;
-  apps: AppActivity[];
 }
 
 export interface HourlyUsagePoint {
@@ -109,6 +98,24 @@ export interface HourlyUsagePoint {
   label: string;
   foregroundMin: number;
   backgroundMin: number;
+}
+
+export interface DeviceProfile {
+  id: string;
+  name: string;
+  manufacturer?: string;
+  model?: string;
+  osVersion: string;
+  totalRamMb: number;
+  osReservedRamMb: number;
+  availableRamMb?: number;
+  storageTotalGb: number;
+  batteryLevel: number;
+  lastSyncedLabel: string;
+  isRealDevice?: boolean;
+  usageAccessGranted?: boolean;
+  hourlyUsage?: HourlyUsagePoint[];
+  apps: AppActivity[];
 }
 
 export interface ClearedLogEntry {

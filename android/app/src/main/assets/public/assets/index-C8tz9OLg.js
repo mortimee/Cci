@@ -11525,6 +11525,26 @@ var Eraser = createLucideIcon("eraser", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ExternalLink = createLucideIcon("external-link", [
+	["path", {
+		d: "M15 3h6v6",
+		key: "1q9fwt"
+	}],
+	["path", {
+		d: "M10 14 21 3",
+		key: "gplh6r"
+	}],
+	["path", {
+		d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
+		key: "a6xqqp"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var FileText = createLucideIcon("file-text", [
 	["path", {
 		d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z",
@@ -11964,6 +11984,19 @@ var ShieldAlert = createLucideIcon("shield-alert", [
 		key: "1drbdi"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ShieldCheck = createLucideIcon("shield-check", [["path", {
+	d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+	key: "oel41y"
+}], ["path", {
+	d: "m9 12 2 2 4-4",
+	key: "dzmm74"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12430,15 +12463,15 @@ var WEEK_DAYS = [
 	"S"
 ];
 var EVENT_TYPE_LABELS = {
-	launch: "App Launch",
-	background_sync: "Background Sync",
+	launch: "App Activity",
+	background_sync: "Background Service",
 	location: "Location Poll",
 	media: "Media Session",
 	notification: "Notification",
-	network: "Network Transfer",
-	sensor: "Sensor Access"
+	network: "Activity State",
+	sensor: "Standby Bucket"
 };
-function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp, onStopProcess, onDeleteEvent, onToggleRestrict, onToggleExempt }) {
+function AppDetailDrawer({ app, isRealDevice, onClose, onClearHistory, onClearCache, onStopApp, onOpenAppInfo, onStopProcess, onDeleteEvent, onToggleRestrict, onToggleExempt }) {
 	if (!app) return null;
 	const status = getAppStatus(app);
 	const ram = getAppActiveRam(app);
@@ -12489,9 +12522,10 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 								className: "mt-0.5 text-xs text-slate-500 dark:text-slate-400",
 								children: [
+									app.isSystem ? "System App" : "User App",
+									" · ",
 									app.category,
-									" · Last opened ",
-									formatRelativeTime(app.lastOpenedMinutesAgo)
+									app.lastOpenedMinutesAgo < 1440 ? ` · Last used ${formatRelativeTime(app.lastOpenedMinutesAgo)}` : ""
 								]
 							})
 						]
@@ -12509,7 +12543,26 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex flex-wrap items-center gap-2",
 						children: [
+							isRealDevice && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => onOpenAppInfo(app.packageName),
+								className: "inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, {
+									className: "h-3.5 w-3.5",
+									"aria-hidden": "true"
+								}), "Open App Info (Force Stop / Cache)"]
+							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								disabled: !isRealDevice && (procCount === 0 || app.isSystem),
+								onClick: () => onStopApp(app.id),
+								className: `inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap ${isRealDevice ? "border border-slate-200 bg-white text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300" : "border border-slate-200 bg-white text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"}`,
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Square, {
+									className: "h-3 w-3",
+									"aria-hidden": "true"
+								}), isRealDevice ? "Kill Background Processes" : "Force Stop"]
+							}),
+							!isRealDevice && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								disabled: app.events.length === 0,
 								onClick: () => onClearHistory(app.id),
@@ -12523,8 +12576,7 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 									app.events.length,
 									")"
 								]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								disabled: app.cacheMb === 0,
 								onClick: () => onClearCache(app.id),
@@ -12538,18 +12590,21 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 									formatMb(app.cacheMb),
 									")"
 								]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-								type: "button",
-								disabled: procCount === 0 || app.isSystem,
-								onClick: () => onStopApp(app.id),
-								title: app.isSystem ? "Protected core system service" : void 0,
-								className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300 whitespace-nowrap",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Square, {
-									className: "h-3 w-3",
-									"aria-hidden": "true"
-								}), "Force Stop"]
-							})
+							})] })
+						]
+					}),
+					isRealDevice && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+						className: "rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300",
+						children: [
+							"Android allows apps to terminate background tasks via ",
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Kill Background Processes" }),
+							". For a full system ",
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Force stop" }),
+							" or ",
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Clear cache" }),
+							", tap ",
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Open App Info" }),
+							" above to jump straight to Samsung Settings for this app."
 						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
@@ -12586,10 +12641,10 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 										className: "bg-slate-50 p-3 dark:bg-slate-800/50",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 											className: "text-[11px] text-slate-500 dark:text-slate-400",
-											children: "Battery Draw"
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											children: "Cache Size"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 											className: "mt-1 font-mono text-sm font-semibold text-slate-900 tabular-nums dark:text-slate-100",
-											children: [app.batteryPercent, "%"]
+											children: formatMb(app.cacheMb)
 										})]
 									})
 								]
@@ -12612,11 +12667,10 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 								] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 									"Background ",
 									bgPct,
-									"% · Screen-off ",
-									formatDuration(app.screenOffMinutes)
+									"%"
 								] })]
 							})] }),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							!isRealDevice && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "pt-2",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "mb-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400",
@@ -12660,9 +12714,8 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 								className: "font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400",
 								children: [
 									procCount,
-									" active · ",
-									formatMb(ram),
-									" RAM"
+									" active",
+									!isRealDevice ? ` · ${formatMb(ram)} RAM` : ""
 								]
 							})]
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -12676,7 +12729,7 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex flex-wrap items-center gap-2",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "font-mono text-xs font-medium text-slate-900 dark:text-slate-100",
+												className: "font-mono text-xs font-medium text-slate-900 dark:text-slate-100 break-all",
 												children: proc.name
 											}), /* @__PURE__ */ import_jsx_runtime.jsx(ProcessStateText, { state: proc.state })]
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -12688,10 +12741,10 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lock, {
 											className: "h-3 w-3",
 											"aria-hidden": "true"
-										}), "System"]
+										}), "Protected"]
 									}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
-										disabled: proc.state === "stopped",
+										disabled: !isRealDevice && proc.state === "stopped",
 										onClick: () => onStopProcess(app.id, proc.id),
 										className: "shrink-0 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300",
 										children: "End"
@@ -12699,22 +12752,19 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400",
 									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["PID ", proc.pid] }),
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatMb(proc.ramMb) }),
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [proc.cpuPercent.toFixed(1), "% CPU"] }),
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [proc.wakeLocks, " wake locks"] }),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: proc.pid > 0 ? `PID ${proc.pid}` : proc.serviceType }),
+										!isRealDevice && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatMb(proc.ramMb) }),
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [proc.cpuPercent.toFixed(1), "% CPU"] })
+										] }),
 										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											"aria-hidden": "true",
 											children: "·"
@@ -12740,10 +12790,10 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 							className: "rounded-lg border border-dashed border-slate-200 px-4 py-6 text-center dark:border-slate-700",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-xs font-medium text-slate-600 dark:text-slate-300",
-								children: "Activity timeline is empty"
+								children: "No recent events recorded"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-1 text-xs text-slate-500 dark:text-slate-400",
-								children: app.clearedAt ? `Last cleared at ${app.clearedAt}.` : "No events logged for this app today."
+								children: app.clearedAt ? `Last cleared at ${app.clearedAt}.` : "No foreground or background transitions logged in the past 24 hours."
 							})]
 						}) : /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 							className: "divide-y divide-slate-100 rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-800",
@@ -12753,14 +12803,11 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 									className: "min-w-0",
 									children: [
 										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "flex flex-wrap items-center gap-x-2 text-xs",
-											children: /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "font-medium text-slate-900 dark:text-slate-100",
-												children: ev.title
-											})
+											className: "text-xs font-medium text-slate-900 dark:text-slate-100",
+											children: ev.title
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "mt-0.5 text-xs text-slate-500 dark:text-slate-400",
+											className: "mt-0.5 text-xs text-slate-500 dark:text-slate-400 break-all",
 											children: ev.detail
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -12778,11 +12825,10 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 													children: "·"
 												}),
 												/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: EVENT_TYPE_LABELS[ev.type] }),
-												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												ev.durationSec > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													"aria-hidden": "true",
 													children: "·"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatSeconds(ev.durationSec) }),
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatSeconds(ev.durationSec) })] }),
 												ev.dataKb > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													"aria-hidden": "true",
 													children: "·"
@@ -12790,7 +12836,7 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 											]
 										})
 									]
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								}), !isRealDevice && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => onDeleteEvent(app.id, ev.id),
 									"aria-label": `Remove event: ${ev.title}`,
@@ -12808,7 +12854,7 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "divide-y divide-slate-100 rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-800",
 							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+								!isRealDevice && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 									className: "flex items-center justify-between gap-4 p-3.5",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "min-w-0",
@@ -12842,7 +12888,7 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 											}), "Keep Exempt from Clear All"]
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "mt-0.5 text-xs text-slate-500 dark:text-slate-400",
-											children: "Preserves this app's background services and activity during bulk cleanup."
+											children: "Skips this app when running bulk background cleanup."
 										})]
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										type: "checkbox",
@@ -12855,10 +12901,10 @@ function AppDetailDrawer({ app, onClose, onClearHistory, onClearCache, onStopApp
 									className: "flex items-center justify-between p-3.5 text-xs",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "text-slate-500 dark:text-slate-400",
-										children: "Persistent App Data"
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										children: "App & Data Size"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "font-mono text-slate-900 tabular-nums dark:text-slate-100",
-										children: [formatMb(app.dataMb), " (preserved)"]
+										children: formatMb(app.dataMb)
 									})]
 								})
 							]
@@ -12883,15 +12929,22 @@ var CATEGORIES = [
 	"Health",
 	"System"
 ];
-function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBulkStop }) {
+var INITIAL_VISIBLE = 80;
+function AppsView({ apps, isRealDevice, onInspectApp, onClearApp, onStopApp, onOpenAppInfo, onBulkClear, onBulkStop }) {
 	const [query, setQuery] = import_react.useState("");
+	const [scope, setScope] = import_react.useState("all");
 	const [category, setCategory] = import_react.useState("All");
 	const [stateFilter, setStateFilter] = import_react.useState("all");
 	const [sortBy, setSortBy] = import_react.useState("usage");
 	const [selectedIds, setSelectedIds] = import_react.useState([]);
+	const [visibleCount, setVisibleCount] = import_react.useState(INITIAL_VISIBLE);
+	const userCount = import_react.useMemo(() => apps.filter((a) => !a.isSystem).length, [apps]);
+	const systemCount = import_react.useMemo(() => apps.filter((a) => a.isSystem).length, [apps]);
 	const filteredApps = import_react.useMemo(() => {
 		const q = query.trim().toLowerCase();
 		return apps.filter((app) => {
+			if (scope === "user" && app.isSystem) return false;
+			if (scope === "system" && !app.isSystem) return false;
 			if (category !== "All" && app.category !== category) return false;
 			const status = getAppStatus(app);
 			if (stateFilter === "active" && status !== "Running" && status !== "Background") return false;
@@ -12901,25 +12954,27 @@ function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBu
 			return true;
 		}).sort((a, b) => {
 			switch (sortBy) {
-				case "background": return b.backgroundMinutes - a.backgroundMinutes;
-				case "ram": return getAppActiveRam(b) - getAppActiveRam(a);
-				case "cache": return b.cacheMb - a.cacheMb;
+				case "background": return b.backgroundMinutes - a.backgroundMinutes || a.name.localeCompare(b.name);
+				case "ram": return getAppActiveRam(b) - getAppActiveRam(a) || a.name.localeCompare(b.name);
+				case "cache": return b.cacheMb - a.cacheMb || a.name.localeCompare(b.name);
 				case "name": return a.name.localeCompare(b.name);
-				default: return b.foregroundMinutes - a.foregroundMinutes;
+				default: return b.foregroundMinutes - a.foregroundMinutes || b.events.length - a.events.length || a.name.localeCompare(b.name);
 			}
 		});
 	}, [
 		apps,
 		query,
+		scope,
 		category,
 		stateFilter,
 		sortBy
 	]);
-	const allVisibleSelected = filteredApps.length > 0 && filteredApps.every((a) => selectedIds.includes(a.id));
+	const displayedApps = filteredApps.slice(0, visibleCount);
+	const allVisibleSelected = displayedApps.length > 0 && displayedApps.every((a) => selectedIds.includes(a.id));
 	const toggleSelectAll = () => {
-		if (allVisibleSelected) setSelectedIds((prev) => prev.filter((id) => !filteredApps.some((a) => a.id === id)));
+		if (allVisibleSelected) setSelectedIds((prev) => prev.filter((id) => !displayedApps.some((a) => a.id === id)));
 		else {
-			const merged = /* @__PURE__ */ new Set([...selectedIds, ...filteredApps.map((a) => a.id)]);
+			const merged = /* @__PURE__ */ new Set([...selectedIds, ...displayedApps.map((a) => a.id)]);
 			setSelectedIds(Array.from(merged));
 		}
 	};
@@ -12950,7 +13005,10 @@ function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBu
 						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 							type: "text",
 							value: query,
-							onChange: (e) => setQuery(e.target.value),
+							onChange: (e) => {
+								setQuery(e.target.value);
+								setVisibleCount(INITIAL_VISIBLE);
+							},
 							placeholder: "Search app name or package ID...",
 							"aria-label": "Search applications",
 							className: "w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-500"
@@ -12969,11 +13027,38 @@ function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBu
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "flex items-center gap-0.5 rounded-lg bg-slate-100 p-1 dark:bg-slate-800",
 							role: "group",
+							"aria-label": "Filter by app type",
+							children: [
+								{
+									id: "all",
+									label: `All (${apps.length})`
+								},
+								{
+									id: "user",
+									label: `User (${userCount})`
+								},
+								{
+									id: "system",
+									label: `System (${systemCount})`
+								}
+							].map((tab) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									setScope(tab.id);
+									setVisibleCount(INITIAL_VISIBLE);
+								},
+								className: `rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${scope === tab.id ? "bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-slate-100" : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"}`,
+								children: tab.label
+							}, tab.id))
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "flex items-center gap-0.5 rounded-lg bg-slate-100 p-1 dark:bg-slate-800",
+							role: "group",
 							"aria-label": "Filter by state",
 							children: [
 								{
 									id: "all",
-									label: "All"
+									label: "Any State"
 								},
 								{
 									id: "active",
@@ -12981,7 +13066,7 @@ function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBu
 								},
 								{
 									id: "background",
-									label: "In RAM"
+									label: "Running"
 								},
 								{
 									id: "cleared",
@@ -13113,15 +13198,7 @@ function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBu
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("th", {
 								className: "px-4 py-3 text-right",
-								children: "RAM · Proc"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("th", {
-								className: "px-4 py-3 text-right",
 								children: "Cache · Events"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("th", {
-								className: "px-4 py-3 text-right",
-								children: "Battery"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("th", {
 								className: "px-4 py-3",
@@ -13134,8 +13211,8 @@ function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBu
 						]
 					}) }), /* @__PURE__ */ import_jsx_runtime.jsx("tbody", {
 						className: "divide-y divide-slate-100 text-sm dark:divide-slate-800/80",
-						children: filteredApps.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("tr", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("td", {
-							colSpan: 9,
+						children: displayedApps.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("tr", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("td", {
+							colSpan: 7,
 							className: "px-6 py-12 text-center",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -13144,12 +13221,13 @@ function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBu
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 									className: "mt-1 text-xs text-slate-500 dark:text-slate-400",
-									children: "Try clearing your search term or adjusting the category and state filters."
+									children: "Try clearing your search term or adjusting the app type and state filters."
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => {
 										setQuery("");
+										setScope("all");
 										setCategory("All");
 										setStateFilter("all");
 									},
@@ -13157,13 +13235,12 @@ function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBu
 									children: "Reset Filters"
 								})
 							]
-						}) }) : filteredApps.map((app) => {
+						}) }) : displayedApps.map((app) => {
 							const status = getAppStatus(app);
-							const ram = getAppActiveRam(app);
 							const procCount = getAppActiveProcessCount(app);
 							const isSelected = selectedIds.includes(app.id);
 							const hasClearable = app.cacheMb > 0 || app.events.length > 0;
-							const canStop = procCount > 0 && !app.isSystem;
+							const canStop = isRealDevice ? true : procCount > 0 && !app.isSystem;
 							return /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
 								onClick: () => onInspectApp(app.id),
 								className: `cursor-pointer transition-colors ${isSelected ? "bg-blue-50/50 dark:bg-blue-950/25" : "hover:bg-slate-50 dark:hover:bg-slate-800/50"}`,
@@ -13194,17 +13271,13 @@ function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBu
 													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "truncate font-medium text-slate-900 dark:text-slate-100",
 														children: app.name
-													}), app.exemptFromClearAll && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 														className: "text-[11px] text-slate-400 dark:text-slate-500 whitespace-nowrap",
-														children: "· Pinned"
+														children: ["· ", app.isSystem ? "System" : "User"]
 													})]
 												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-													className: "truncate text-xs text-slate-500 dark:text-slate-400",
-													children: [
-														app.category,
-														" · ",
-														formatRelativeTime(app.lastOpenedMinutesAgo)
-													]
+													className: "truncate font-mono text-[11px] text-slate-500 dark:text-slate-400",
+													children: [app.packageName, app.lastOpenedMinutesAgo < 1440 ? ` · ${formatRelativeTime(app.lastOpenedMinutesAgo)}` : ""]
 												})]
 											})]
 										})
@@ -13220,22 +13293,10 @@ function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBu
 									/* @__PURE__ */ import_jsx_runtime.jsxs("td", {
 										className: "px-4 py-3 text-right font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-300",
 										children: [
-											formatMb(ram),
-											" · ",
-											procCount
-										]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("td", {
-										className: "px-4 py-3 text-right font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-300",
-										children: [
 											formatMb(app.cacheMb),
 											" · ",
 											app.events.length
 										]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("td", {
-										className: "px-4 py-3 text-right font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-300",
-										children: [app.batteryPercent, "%"]
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("td", {
 										className: "px-4 py-3",
@@ -13246,7 +13307,15 @@ function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBu
 										children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "inline-flex items-center gap-1.5",
 											onClick: (e) => e.stopPropagation(),
-											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											children: [isRealDevice ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: () => onOpenAppInfo(app.packageName),
+												className: "inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, {
+													className: "h-3 w-3",
+													"aria-hidden": "true"
+												}), "Force Stop"]
+											}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 												type: "button",
 												disabled: !hasClearable,
 												onClick: () => onClearApp(app.id),
@@ -13259,12 +13328,11 @@ function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBu
 												type: "button",
 												disabled: !canStop,
 												onClick: () => onStopApp(app.id),
-												title: app.isSystem ? "Core system service" : void 0,
 												className: "inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300",
 												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Square, {
 													className: "h-3 w-3",
 													"aria-hidden": "true"
-												}), "Stop"]
+												}), "Kill BG"]
 											})]
 										})
 									})
@@ -13274,14 +13342,36 @@ function AppsView({ apps, onInspectApp, onClearApp, onStopApp, onBulkClear, onBu
 					})]
 				})
 			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-slate-500 tabular-nums dark:border-slate-800 dark:text-slate-400",
+				className: "flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-5 py-3 text-xs text-slate-500 tabular-nums dark:border-slate-800 dark:text-slate-400",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 					"Showing ",
-					filteredApps.length,
+					displayedApps.length,
 					" of ",
+					filteredApps.length,
+					" matching apps (",
 					apps.length,
-					" installed apps"
-				] }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Click any row to inspect processes and event history" })]
+					" total)"
+				] }), displayedApps.length < filteredApps.length ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-2",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setVisibleCount((n) => n + 100),
+							className: "font-medium text-blue-700 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300",
+							children: "Show 100 more"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							"aria-hidden": "true",
+							children: "·"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => setVisibleCount(filteredApps.length),
+							className: "font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100",
+							children: ["Show all ", filteredApps.length]
+						})
+					]
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Click any row to inspect processes and event history" })]
 			})]
 		})]
 	});
@@ -15167,8 +15257,10 @@ function UsageTimelineChart({ data }) {
 	});
 }
 // src/components/OverviewView.tsx
-function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, onNavigate }) {
+function OverviewView({ device, loading, isRealDevice, onInspectApp, onClearApp, onStopApp, onOpenAppInfo, onNavigate }) {
 	const apps = device.apps;
+	const userAppCount = apps.filter((a) => !a.isSystem).length;
+	const systemAppCount = apps.filter((a) => a.isSystem).length;
 	const totalForeground = apps.reduce((sum, a) => sum + a.foregroundMinutes, 0);
 	const totalBackground = apps.reduce((sum, a) => sum + a.backgroundMinutes, 0);
 	const activeProcesses = apps.reduce((sum, a) => sum + getAppActiveProcessCount(a), 0);
@@ -15177,15 +15269,23 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 	const totalEvents = apps.reduce((sum, a) => sum + a.events.length, 0);
 	const totalBattery = Number(apps.reduce((sum, a) => sum + a.batteryPercent, 0).toFixed(1));
 	const totalWakeLocks = apps.reduce((sum, a) => sum + getAppWakeLocks(a), 0);
-	const usedRamMb = device.osReservedRamMb + totalAppRam;
-	const freeRamMb = Math.max(0, device.totalRamMb - usedRamMb);
-	const ramPercent = Math.min(100, Math.round(usedRamMb / device.totalRamMb * 100));
-	const osPercent = Math.min(100, Math.round(device.osReservedRamMb / device.totalRamMb * 100));
-	const appRamPercent = Math.min(100 - osPercent, Math.round(totalAppRam / device.totalRamMb * 100));
-	const hourlyData = buildHourlyUsageSeries(apps);
-	const topApps = [...apps].sort((a, b) => b.foregroundMinutes + b.backgroundMinutes * .65 - (a.foregroundMinutes + a.backgroundMinutes * .65)).slice(0, 7);
+	const usedRamMb = isRealDevice ? device.osReservedRamMb : device.osReservedRamMb + totalAppRam;
+	const freeRamMb = isRealDevice && device.availableRamMb !== void 0 ? device.availableRamMb : Math.max(0, device.totalRamMb - usedRamMb);
+	const ramPercent = Math.min(100, Math.round(usedRamMb / Math.max(1, device.totalRamMb) * 100));
+	const osPercent = Math.min(100, Math.round(device.osReservedRamMb / Math.max(1, device.totalRamMb) * 100));
+	const appRamPercent = isRealDevice ? 0 : Math.min(100 - osPercent, Math.round(totalAppRam / Math.max(1, device.totalRamMb) * 100));
+	const hourlyData = device.hourlyUsage ?? buildHourlyUsageSeries(apps);
+	const topApps = [...apps].sort((a, b) => {
+		const scoreA = a.foregroundMinutes + a.backgroundMinutes * .65;
+		const scoreB = b.foregroundMinutes + b.backgroundMinutes * .65;
+		if (scoreA !== scoreB) return scoreB - scoreA;
+		if (a.events.length !== b.events.length) return b.events.length - a.events.length;
+		if (a.cacheMb !== b.cacheMb) return b.cacheMb - a.cacheMb;
+		return a.name.localeCompare(b.name);
+	}).slice(0, 10);
 	const categoryTotals = apps.reduce((acc, app) => {
-		acc[app.category] = (acc[app.category] ?? 0) + app.foregroundMinutes + app.backgroundMinutes;
+		const val = app.foregroundMinutes + app.backgroundMinutes;
+		if (val > 0 || !isRealDevice) acc[app.category] = (acc[app.category] ?? 0) + val;
 		return acc;
 	}, {});
 	const topCategories = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -15229,8 +15329,10 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 								children: [
 									formatDuration(totalBackground),
 									" background · ",
-									apps.length,
-									" apps"
+									userAppCount,
+									" user · ",
+									systemAppCount,
+									" system"
 								]
 							})
 						]
@@ -15246,14 +15348,9 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 								className: "mt-2 font-mono text-2xl font-semibold tracking-tight text-slate-900 tabular-nums dark:text-slate-100",
 								children: activeProcesses
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-1 text-xs text-slate-500 tabular-nums dark:text-slate-400",
-								children: [
-									formatMb(totalAppRam),
-									" RAM · ",
-									totalWakeLocks,
-									" wake locks"
-								]
+								children: isRealDevice ? `${formatMb(usedRamMb)} used RAM · ${totalWakeLocks} services` : `${formatMb(totalAppRam)} RAM · ${totalWakeLocks} wake locks`
 							})
 						]
 					}),
@@ -15262,7 +15359,7 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-xs font-medium text-slate-500 dark:text-slate-400",
-								children: "Clearable Activity"
+								children: "Cache & Events"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-2 font-mono text-2xl font-semibold tracking-tight text-slate-900 tabular-nums dark:text-slate-100",
@@ -15270,7 +15367,7 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 								className: "mt-1 text-xs text-slate-500 tabular-nums dark:text-slate-400",
-								children: [totalEvents, " logged events ready to clear"]
+								children: [totalEvents, " logged activity events"]
 							})
 						]
 					}),
@@ -15279,19 +15376,15 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-xs font-medium text-slate-500 dark:text-slate-400",
-								children: "App Battery Draw"
+								children: isRealDevice ? "Device Battery" : "App Battery Draw"
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-2 font-mono text-2xl font-semibold tracking-tight text-slate-900 tabular-nums dark:text-slate-100",
-								children: [totalBattery, "%"]
+								children: isRealDevice ? `${device.batteryLevel}%` : `${totalBattery}%`
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-1 text-xs text-slate-500 tabular-nums dark:text-slate-400",
-								children: [
-									device.batteryLevel,
-									"% remaining · ",
-									device.lastSyncedLabel
-								]
+								children: isRealDevice ? `${device.storageTotalGb} GB storage · ${device.lastSyncedLabel}` : `${device.batteryLevel}% remaining · ${device.lastSyncedLabel}`
 							})
 						]
 					})
@@ -15327,18 +15420,38 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "mt-4 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800",
 							role: "img",
-							"aria-label": `Memory usage: ${formatMb(device.osReservedRamMb)} system, ${formatMb(totalAppRam)} apps, ${formatMb(freeRamMb)} available`,
+							"aria-label": `Memory usage: ${formatMb(usedRamMb)} used, ${formatMb(freeRamMb)} available`,
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								style: { width: `${osPercent}%` },
-								className: "bg-slate-400 dark:bg-slate-600 transition-opacity"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: isRealDevice ? "bg-blue-600 dark:bg-blue-500" : "bg-slate-400 dark:bg-slate-600"
+							}), !isRealDevice && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								style: { width: `${appRamPercent}%` },
-								className: "bg-blue-600 dark:bg-blue-500 transition-opacity"
+								className: "bg-blue-600 dark:bg-blue-500"
 							})]
 						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 tabular-nums dark:text-slate-300",
-							children: [
+							children: isRealDevice ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "inline-flex items-center gap-1.5",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "h-2 w-2 rounded-[2px] bg-blue-600 dark:bg-blue-500",
+										"aria-hidden": "true"
+									}),
+									"Used ",
+									formatMb(usedRamMb)
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "inline-flex items-center gap-1.5",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "h-2 w-2 rounded-[2px] bg-slate-200 dark:bg-slate-800",
+										"aria-hidden": "true"
+									}),
+									"Free ",
+									formatMb(freeRamMb)
+								]
+							})] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
 								/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "inline-flex items-center gap-1.5",
 									children: [
@@ -15372,14 +15485,17 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 										formatMb(freeRamMb)
 									]
 								})
-							]
+							] })
 						})
 					] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "mt-6 border-t border-slate-100 pt-5 dark:border-slate-800",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 							className: "text-xs font-semibold text-slate-700 dark:text-slate-300 mb-3",
 							children: "Top Usage Categories"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
+						}), topCategories.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-slate-500 dark:text-slate-400",
+							children: "Grant Usage Access to display screen time grouped by app category."
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 							className: "space-y-2.5",
 							children: topCategories.map(([cat, mins]) => {
 								const pct = Math.max(4, Math.round(mins / maxCategoryMin * 100));
@@ -15416,7 +15532,7 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 						children: "Most Active Applications"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "text-xs text-slate-500 dark:text-slate-400",
-						children: "Ranked by combined screen time and background runtime today."
+						children: "Ranked by combined screen time, background runtime, and recent activity."
 					})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => onNavigate("apps"),
@@ -15452,10 +15568,6 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("th", {
 									className: "px-4 py-3 text-right",
-									children: "RAM / Processes"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("th", {
-									className: "px-4 py-3 text-right",
 									children: "Cache"
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("th", {
@@ -15471,10 +15583,9 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 							className: "divide-y divide-slate-100 text-sm dark:divide-slate-800/80",
 							children: topApps.map((app) => {
 								const status = getAppStatus(app);
-								const ram = getAppActiveRam(app);
 								const procCount = getAppActiveProcessCount(app);
 								const hasClearable = app.cacheMb > 0 || app.events.length > 0;
-								const canStop = procCount > 0 && !app.isSystem;
+								const canStop = isRealDevice ? true : procCount > 0 && !app.isSystem;
 								return /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
 									onClick: () => onInspectApp(app.id),
 									className: "group cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50",
@@ -15495,6 +15606,8 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 													}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 														className: "truncate text-xs text-slate-500 dark:text-slate-400",
 														children: [
+															app.isSystem ? "System" : "User",
+															" · ",
 															app.category,
 															" · ",
 															app.events.length,
@@ -15514,10 +15627,6 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
 											className: "px-4 py-3 text-right font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-300",
-											children: procCount > 0 ? `${formatMb(ram)} · ${procCount}` : "0 MB · 0"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
-											className: "px-4 py-3 text-right font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-300",
 											children: formatMb(app.cacheMb)
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
@@ -15529,7 +15638,15 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 											children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "inline-flex items-center gap-1.5",
 												onClick: (e) => e.stopPropagation(),
-												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												children: [isRealDevice ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+													type: "button",
+													onClick: () => onOpenAppInfo(app.packageName),
+													className: "inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, {
+														className: "h-3 w-3",
+														"aria-hidden": "true"
+													}), "Force Stop"]
+												}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 													type: "button",
 													disabled: !hasClearable,
 													onClick: () => onClearApp(app.id),
@@ -15542,12 +15659,11 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 													type: "button",
 													disabled: !canStop,
 													onClick: () => onStopApp(app.id),
-													title: app.isSystem ? "System service is protected" : void 0,
 													className: "inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300",
 													children: [/* @__PURE__ */ import_jsx_runtime.jsx(Square, {
 														className: "h-3 w-3",
 														"aria-hidden": "true"
-													}), "Stop"]
+													}), "Kill BG"]
 												})]
 											})
 										})
@@ -15562,10 +15678,11 @@ function OverviewView({ device, loading, onInspectApp, onClearApp, onStopApp, on
 	});
 }
 // src/components/ProcessesView.tsx
-function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses, onStopNonEssential }) {
+function ProcessesView({ apps, isRealDevice, onInspectApp, onStopProcess, onOpenAppInfo, onStopIdleProcesses, onStopNonEssential }) {
 	const [query, setQuery] = import_react.useState("");
 	const [showSystem, setShowSystem] = import_react.useState(true);
 	const [stateFilter, setStateFilter] = import_react.useState("all");
+	const [visibleCount, setVisibleCount] = import_react.useState(80);
 	const allRows = import_react.useMemo(() => {
 		const items = [];
 		for (const app of apps) for (const proc of app.processes) items.push({
@@ -15581,7 +15698,8 @@ function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses,
 			};
 			const diff = order[a.process.state] - order[b.process.state];
 			if (diff !== 0) return diff;
-			return b.process.ramMb - a.process.ramMb;
+			if (b.process.ramMb !== a.process.ramMb) return b.process.ramMb - a.process.ramMb;
+			return b.process.runningMinutes - a.process.runningMinutes;
 		});
 	}, [apps]);
 	const activeRows = allRows.filter((r) => r.process.state !== "stopped");
@@ -15593,7 +15711,7 @@ function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses,
 	const filtered = import_react.useMemo(() => {
 		const q = query.trim().toLowerCase();
 		return allRows.filter(({ app, process }) => {
-			if (!showSystem && process.protected) return false;
+			if (!showSystem && app.isSystem) return false;
 			if (stateFilter !== "all" && process.state !== stateFilter) return false;
 			if (q) return process.name.toLowerCase().includes(q) || process.serviceType.toLowerCase().includes(q) || app.name.toLowerCase().includes(q) || String(process.pid).includes(q);
 			return true;
@@ -15604,6 +15722,7 @@ function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses,
 		showSystem,
 		stateFilter
 	]);
+	const displayed = filtered.slice(0, visibleCount);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "space-y-4",
 		children: [
@@ -15614,7 +15733,7 @@ function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses,
 						className: "bg-white p-4 dark:bg-slate-900",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-xs font-medium text-slate-500 dark:text-slate-400",
-							children: "Active Services"
+							children: "Active / Recent"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums dark:text-slate-100",
 							children: activeRows.length
@@ -15624,30 +15743,30 @@ function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses,
 						className: "bg-white p-4 dark:bg-slate-900",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-xs font-medium text-slate-500 dark:text-slate-400",
-							children: "Allocated RAM"
+							children: "Total Listed"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums dark:text-slate-100",
-							children: formatMb(totalRam)
+							children: allRows.length
 						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "bg-white p-4 dark:bg-slate-900",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-xs font-medium text-slate-500 dark:text-slate-400",
-							children: "Background CPU"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							children: isRealDevice ? "Active Services" : "Background CPU"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums dark:text-slate-100",
-							children: [totalCpu, "%"]
+							children: isRealDevice ? totalWakeLocks : `${totalCpu}%`
 						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "bg-white p-4 dark:bg-slate-900",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-xs font-medium text-slate-500 dark:text-slate-400",
-							children: "Wake Locks Held"
+							children: isRealDevice ? "Non-Essential Active" : "Allocated RAM"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums dark:text-slate-100",
-							children: totalWakeLocks
+							children: isRealDevice ? nonEssentialCount : formatMb(totalRam)
 						})]
 					})
 				]
@@ -15664,7 +15783,10 @@ function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses,
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 							type: "text",
 							value: query,
-							onChange: (e) => setQuery(e.target.value),
+							onChange: (e) => {
+								setQuery(e.target.value);
+								setVisibleCount(80);
+							},
 							placeholder: "Search process name, app, or PID...",
 							"aria-label": "Search background processes",
 							className: "w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-500"
@@ -15687,18 +15809,13 @@ function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses,
 							]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
-							disabled: nonEssentialCount === 0,
+							disabled: !isRealDevice && nonEssentialCount === 0,
 							onClick: onStopNonEssential,
 							className: "inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx(Square, {
-									className: "h-3 w-3",
-									"aria-hidden": "true"
-								}),
-								"Stop Non-Essential (",
-								nonEssentialCount,
-								")"
-							]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Square, {
+								className: "h-3 w-3",
+								"aria-hidden": "true"
+							}), isRealDevice ? "Kill All Background" : `Stop Non-Essential (${nonEssentialCount})`]
 						})]
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -15741,13 +15858,13 @@ function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses,
 							checked: showSystem,
 							onChange: (e) => setShowSystem(e.target.checked),
 							className: "h-4 w-4 rounded border-slate-300 accent-blue-600 dark:border-slate-600"
-						}), "Show protected system services"]
+						}), "Show system app processes"]
 					})]
 				})]
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900",
-				children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "overflow-x-auto",
 					children: /* @__PURE__ */ import_jsx_runtime.jsxs("table", {
 						className: "w-full border-collapse text-left",
@@ -15768,19 +15885,7 @@ function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses,
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("th", {
 									className: "px-4 py-3 text-right",
-									children: "RAM"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("th", {
-									className: "px-4 py-3 text-right",
-									children: "CPU"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("th", {
-									className: "px-4 py-3 text-right",
 									children: "Runtime"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("th", {
-									className: "px-4 py-3 text-right",
-									children: "Wake Locks"
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("th", {
 									className: "px-4 py-3",
@@ -15788,13 +15893,13 @@ function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses,
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("th", {
 									className: "px-5 py-3 text-right",
-									children: "Action"
+									children: "Actions"
 								})
 							]
 						}) }), /* @__PURE__ */ import_jsx_runtime.jsx("tbody", {
 							className: "divide-y divide-slate-100 text-sm dark:divide-slate-800/80",
-							children: filtered.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("tr", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("td", {
-								colSpan: 9,
+							children: displayed.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("tr", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("td", {
+								colSpan: 6,
 								className: "px-6 py-12 text-center",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 									className: "text-sm font-medium text-slate-900 dark:text-slate-100",
@@ -15803,7 +15908,7 @@ function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses,
 									className: "mt-1 text-xs text-slate-500 dark:text-slate-400",
 									children: "Adjust your search query or state filter to inspect other services."
 								})]
-							}) }) : filtered.map(({ app, process }) => /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
+							}) }) : displayed.map(({ app, process }) => /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
 								className: "transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx("td", {
@@ -15823,34 +15928,22 @@ function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses,
 													children: process.name
 												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 													className: "truncate text-xs text-slate-500 dark:text-slate-400",
-													children: [app.name, app.exemptFromClearAll && !process.protected ? " · Pinned" : ""]
+													children: [app.name, app.isSystem ? " · System" : ""]
 												})]
 											})]
 										})
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("td", {
 										className: "px-4 py-3 text-right font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap dark:text-slate-400",
-										children: process.pid
+										children: process.pid > 0 ? process.pid : "—"
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("td", {
 										className: "px-4 py-3 text-xs text-slate-600 whitespace-nowrap dark:text-slate-300",
 										children: process.serviceType
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("td", {
-										className: "px-4 py-3 text-right font-mono text-xs text-slate-900 tabular-nums whitespace-nowrap dark:text-slate-100",
-										children: formatMb(process.ramMb)
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("td", {
-										className: "px-4 py-3 text-right font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-300",
-										children: [process.cpuPercent.toFixed(1), "%"]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("td", {
 										className: "px-4 py-3 text-right font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-300",
 										children: formatDuration(process.runningMinutes)
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("td", {
-										className: "px-4 py-3 text-right font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-300",
-										children: process.wakeLocks
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("td", {
 										className: "px-4 py-3",
@@ -15864,22 +15957,47 @@ function ProcessesView({ apps, onInspectApp, onStopProcess, onStopIdleProcesses,
 												className: "h-3 w-3",
 												"aria-hidden": "true"
 											}), "Protected"]
-										}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-											type: "button",
-											disabled: process.state === "stopped",
-											onClick: () => onStopProcess(app.id, process.id),
-											className: "inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Square, {
-												className: "h-3 w-3",
-												"aria-hidden": "true"
-											}), "End"]
+										}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "inline-flex items-center gap-1.5",
+											children: [isRealDevice && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: () => onOpenAppInfo(app.packageName),
+												className: "inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, {
+													className: "h-3 w-3",
+													"aria-hidden": "true"
+												}), "Force Stop"]
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												disabled: !isRealDevice && process.state === "stopped",
+												onClick: () => onStopProcess(app.id, process.id),
+												className: "inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Square, {
+													className: "h-3 w-3",
+													"aria-hidden": "true"
+												}), "End"]
+											})]
 										})
 									})
 								]
 							}, process.id))
 						})]
 					})
-				})
+				}), displayed.length < filtered.length && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+						"Showing ",
+						displayed.length,
+						" of ",
+						filtered.length,
+						" processes"
+					] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setVisibleCount((n) => n + 100),
+						className: "font-medium text-blue-700 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300",
+						children: "Show 100 more"
+					})]
+				})]
 			})
 		]
 	});
@@ -15907,7 +16025,7 @@ var NAV_ITEMS = [
 		icon: History
 	}
 ];
-function Sidebar({ activeView, onSelectView, devices, activeDeviceId, onSelectDevice, activeProcessCount, historyCount, darkMode, onToggleDark }) {
+function Sidebar({ activeView, onSelectView, devices, activeDeviceId, onSelectDevice, isRealDevice, activeProcessCount, historyCount, darkMode, onToggleDark }) {
 	const activeDevice = devices.find((d) => d.id === activeDeviceId) ?? devices[0];
 	return /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("aside", {
 		className: "hidden lg:flex lg:w-[248px] lg:shrink-0 lg:flex-col lg:border-r lg:border-slate-200 lg:bg-white dark:lg:border-slate-800 dark:lg:bg-slate-900",
@@ -15924,12 +16042,20 @@ function Sidebar({ activeView, onSelectView, devices, activeDeviceId, onSelectDe
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "px-4 pt-5 pb-3",
 				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-						htmlFor: "device-selector",
-						className: "block px-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5",
-						children: "Connected Snapshot"
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "px-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5",
+						children: isRealDevice ? "This Device" : "Connected Snapshot"
 					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					isRealDevice ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-900 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, {
+							className: "h-4 w-4 shrink-0 text-slate-500",
+							"aria-hidden": "true"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "truncate",
+							children: activeDevice.name
+						})]
+					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "relative",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("select", {
 							id: "device-selector",
@@ -15999,7 +16125,7 @@ function Sidebar({ activeView, onSelectView, devices, activeDeviceId, onSelectDe
 					})
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "px-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400",
-					children: "Interactive device snapshot stored locally in this browser."
+					children: isRealDevice ? "Reading live device metrics via Android system APIs." : "Interactive device snapshot stored locally in this browser."
 				})]
 			})
 		]
@@ -16049,6 +16175,518 @@ function ToastBar({ toast, onUndo, onDismiss }) {
 		})]
 	});
 }
+// node_modules/@capacitor/core/dist/index.js
+/*! Capacitor: https://capacitorjs.com/ - MIT License */
+var createCapacitorPlatforms = (win) => {
+	const defaultPlatformMap = /* @__PURE__ */ new Map();
+	defaultPlatformMap.set("web", { name: "web" });
+	const capPlatforms = win.CapacitorPlatforms || {
+		currentPlatform: { name: "web" },
+		platforms: defaultPlatformMap
+	};
+	const addPlatform = (name, platform) => {
+		capPlatforms.platforms.set(name, platform);
+	};
+	const setPlatform = (name) => {
+		if (capPlatforms.platforms.has(name)) capPlatforms.currentPlatform = capPlatforms.platforms.get(name);
+	};
+	capPlatforms.addPlatform = addPlatform;
+	capPlatforms.setPlatform = setPlatform;
+	return capPlatforms;
+};
+var initPlatforms = (win) => win.CapacitorPlatforms = createCapacitorPlatforms(win);
+/**
+* @deprecated Set `CapacitorCustomPlatform` on the window object prior to runtime executing in the web app instead
+*/
+var CapacitorPlatforms = /*#__PURE__*/ initPlatforms(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
+CapacitorPlatforms.addPlatform;
+CapacitorPlatforms.setPlatform;
+var ExceptionCode;
+(function(ExceptionCode) {
+	/**
+	* API is not implemented.
+	*
+	* This usually means the API can't be used because it is not implemented for
+	* the current platform.
+	*/
+	ExceptionCode["Unimplemented"] = "UNIMPLEMENTED";
+	/**
+	* API is not available.
+	*
+	* This means the API can't be used right now because:
+	*   - it is currently missing a prerequisite, such as network connectivity
+	*   - it requires a particular platform or browser version
+	*/
+	ExceptionCode["Unavailable"] = "UNAVAILABLE";
+})(ExceptionCode || (ExceptionCode = {}));
+var CapacitorException = class extends Error {
+	constructor(message, code, data) {
+		super(message);
+		this.message = message;
+		this.code = code;
+		this.data = data;
+	}
+};
+var getPlatformId = (win) => {
+	var _a, _b;
+	if (win === null || win === void 0 ? void 0 : win.androidBridge) return "android";
+	else if ((_b = (_a = win === null || win === void 0 ? void 0 : win.webkit) === null || _a === void 0 ? void 0 : _a.messageHandlers) === null || _b === void 0 ? void 0 : _b.bridge) return "ios";
+	else return "web";
+};
+var createCapacitor = (win) => {
+	var _a, _b, _c, _d, _e;
+	const capCustomPlatform = win.CapacitorCustomPlatform || null;
+	const cap = win.Capacitor || {};
+	const Plugins = cap.Plugins = cap.Plugins || {};
+	/**
+	* @deprecated Use `capCustomPlatform` instead, default functions like registerPlugin will function with the new object.
+	*/
+	const capPlatforms = win.CapacitorPlatforms;
+	const defaultGetPlatform = () => {
+		return capCustomPlatform !== null ? capCustomPlatform.name : getPlatformId(win);
+	};
+	const getPlatform = ((_a = capPlatforms === null || capPlatforms === void 0 ? void 0 : capPlatforms.currentPlatform) === null || _a === void 0 ? void 0 : _a.getPlatform) || defaultGetPlatform;
+	const defaultIsNativePlatform = () => getPlatform() !== "web";
+	const isNativePlatform = ((_b = capPlatforms === null || capPlatforms === void 0 ? void 0 : capPlatforms.currentPlatform) === null || _b === void 0 ? void 0 : _b.isNativePlatform) || defaultIsNativePlatform;
+	const defaultIsPluginAvailable = (pluginName) => {
+		const plugin = registeredPlugins.get(pluginName);
+		if (plugin === null || plugin === void 0 ? void 0 : plugin.platforms.has(getPlatform())) return true;
+		if (getPluginHeader(pluginName)) return true;
+		return false;
+	};
+	const isPluginAvailable = ((_c = capPlatforms === null || capPlatforms === void 0 ? void 0 : capPlatforms.currentPlatform) === null || _c === void 0 ? void 0 : _c.isPluginAvailable) || defaultIsPluginAvailable;
+	const defaultGetPluginHeader = (pluginName) => {
+		var _a;
+		return (_a = cap.PluginHeaders) === null || _a === void 0 ? void 0 : _a.find((h) => h.name === pluginName);
+	};
+	const getPluginHeader = ((_d = capPlatforms === null || capPlatforms === void 0 ? void 0 : capPlatforms.currentPlatform) === null || _d === void 0 ? void 0 : _d.getPluginHeader) || defaultGetPluginHeader;
+	const handleError = (err) => win.console.error(err);
+	const pluginMethodNoop = (_target, prop, pluginName) => {
+		return Promise.reject(`${pluginName} does not have an implementation of "${prop}".`);
+	};
+	const registeredPlugins = /* @__PURE__ */ new Map();
+	const defaultRegisterPlugin = (pluginName, jsImplementations = {}) => {
+		const registeredPlugin = registeredPlugins.get(pluginName);
+		if (registeredPlugin) {
+			console.warn(`Capacitor plugin "${pluginName}" already registered. Cannot register plugins twice.`);
+			return registeredPlugin.proxy;
+		}
+		const platform = getPlatform();
+		const pluginHeader = getPluginHeader(pluginName);
+		let jsImplementation;
+		const loadPluginImplementation = async () => {
+			if (!jsImplementation && platform in jsImplementations) jsImplementation = typeof jsImplementations[platform] === "function" ? jsImplementation = await jsImplementations[platform]() : jsImplementation = jsImplementations[platform];
+			else if (capCustomPlatform !== null && !jsImplementation && "web" in jsImplementations) jsImplementation = typeof jsImplementations["web"] === "function" ? jsImplementation = await jsImplementations["web"]() : jsImplementation = jsImplementations["web"];
+			return jsImplementation;
+		};
+		const createPluginMethod = (impl, prop) => {
+			var _a, _b;
+			if (pluginHeader) {
+				const methodHeader = pluginHeader === null || pluginHeader === void 0 ? void 0 : pluginHeader.methods.find((m) => prop === m.name);
+				if (methodHeader) {
+					if (methodHeader.rtype === "promise") return (options) => cap.nativePromise(pluginName, prop.toString(), options);
+					else return (options, callback) => cap.nativeCallback(pluginName, prop.toString(), options, callback);
+				} else if (impl) return (_a = impl[prop]) === null || _a === void 0 ? void 0 : _a.bind(impl);
+			} else if (impl) return (_b = impl[prop]) === null || _b === void 0 ? void 0 : _b.bind(impl);
+			else throw new CapacitorException(`"${pluginName}" plugin is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+		};
+		const createPluginMethodWrapper = (prop) => {
+			let remove;
+			const wrapper = (...args) => {
+				const p = loadPluginImplementation().then((impl) => {
+					const fn = createPluginMethod(impl, prop);
+					if (fn) {
+						const p = fn(...args);
+						remove = p === null || p === void 0 ? void 0 : p.remove;
+						return p;
+					} else throw new CapacitorException(`"${pluginName}.${prop}()" is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+				});
+				if (prop === "addListener") p.remove = async () => remove();
+				return p;
+			};
+			wrapper.toString = () => `${prop.toString()}() { [capacitor code] }`;
+			Object.defineProperty(wrapper, "name", {
+				value: prop,
+				writable: false,
+				configurable: false
+			});
+			return wrapper;
+		};
+		const addListener = createPluginMethodWrapper("addListener");
+		const removeListener = createPluginMethodWrapper("removeListener");
+		const addListenerNative = (eventName, callback) => {
+			const call = addListener({ eventName }, callback);
+			const remove = async () => {
+				const callbackId = await call;
+				removeListener({
+					eventName,
+					callbackId
+				}, callback);
+			};
+			const p = new Promise((resolve) => call.then(() => resolve({ remove })));
+			p.remove = async () => {
+				console.warn(`Using addListener() without 'await' is deprecated.`);
+				await remove();
+			};
+			return p;
+		};
+		const proxy = new Proxy({}, { get(_, prop) {
+			switch (prop) {
+				case "$$typeof": return;
+				case "toJSON": return () => ({});
+				case "addListener": return pluginHeader ? addListenerNative : addListener;
+				case "removeListener": return removeListener;
+				default: return createPluginMethodWrapper(prop);
+			}
+		} });
+		Plugins[pluginName] = proxy;
+		registeredPlugins.set(pluginName, {
+			name: pluginName,
+			proxy,
+			platforms: /* @__PURE__ */ new Set([...Object.keys(jsImplementations), ...pluginHeader ? [platform] : []])
+		});
+		return proxy;
+	};
+	const registerPlugin = ((_e = capPlatforms === null || capPlatforms === void 0 ? void 0 : capPlatforms.currentPlatform) === null || _e === void 0 ? void 0 : _e.registerPlugin) || defaultRegisterPlugin;
+	if (!cap.convertFileSrc) cap.convertFileSrc = (filePath) => filePath;
+	cap.getPlatform = getPlatform;
+	cap.handleError = handleError;
+	cap.isNativePlatform = isNativePlatform;
+	cap.isPluginAvailable = isPluginAvailable;
+	cap.pluginMethodNoop = pluginMethodNoop;
+	cap.registerPlugin = registerPlugin;
+	cap.Exception = CapacitorException;
+	cap.DEBUG = !!cap.DEBUG;
+	cap.isLoggingEnabled = !!cap.isLoggingEnabled;
+	cap.platform = cap.getPlatform();
+	cap.isNative = cap.isNativePlatform();
+	return cap;
+};
+var initCapacitorGlobal = (win) => win.Capacitor = createCapacitor(win);
+var Capacitor = /*#__PURE__*/ initCapacitorGlobal(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
+var registerPlugin = Capacitor.registerPlugin;
+Capacitor.Plugins;
+/**
+* Base class web plugins should extend.
+*/
+var WebPlugin = class {
+	constructor(config) {
+		this.listeners = {};
+		this.retainedEventArguments = {};
+		this.windowListeners = {};
+		if (config) {
+			console.warn(`Capacitor WebPlugin "${config.name}" config object was deprecated in v3 and will be removed in v4.`);
+			this.config = config;
+		}
+	}
+	addListener(eventName, listenerFunc) {
+		let firstListener = false;
+		if (!this.listeners[eventName]) {
+			this.listeners[eventName] = [];
+			firstListener = true;
+		}
+		this.listeners[eventName].push(listenerFunc);
+		const windowListener = this.windowListeners[eventName];
+		if (windowListener && !windowListener.registered) this.addWindowListener(windowListener);
+		if (firstListener) this.sendRetainedArgumentsForEvent(eventName);
+		const remove = async () => this.removeListener(eventName, listenerFunc);
+		return Promise.resolve({ remove });
+	}
+	async removeAllListeners() {
+		this.listeners = {};
+		for (const listener in this.windowListeners) this.removeWindowListener(this.windowListeners[listener]);
+		this.windowListeners = {};
+	}
+	notifyListeners(eventName, data, retainUntilConsumed) {
+		const listeners = this.listeners[eventName];
+		if (!listeners) {
+			if (retainUntilConsumed) {
+				let args = this.retainedEventArguments[eventName];
+				if (!args) args = [];
+				args.push(data);
+				this.retainedEventArguments[eventName] = args;
+			}
+			return;
+		}
+		listeners.forEach((listener) => listener(data));
+	}
+	hasListeners(eventName) {
+		return !!this.listeners[eventName].length;
+	}
+	registerWindowListener(windowEventName, pluginEventName) {
+		this.windowListeners[pluginEventName] = {
+			registered: false,
+			windowEventName,
+			pluginEventName,
+			handler: (event) => {
+				this.notifyListeners(pluginEventName, event);
+			}
+		};
+	}
+	unimplemented(msg = "not implemented") {
+		return new Capacitor.Exception(msg, ExceptionCode.Unimplemented);
+	}
+	unavailable(msg = "not available") {
+		return new Capacitor.Exception(msg, ExceptionCode.Unavailable);
+	}
+	async removeListener(eventName, listenerFunc) {
+		const listeners = this.listeners[eventName];
+		if (!listeners) return;
+		const index = listeners.indexOf(listenerFunc);
+		this.listeners[eventName].splice(index, 1);
+		if (!this.listeners[eventName].length) this.removeWindowListener(this.windowListeners[eventName]);
+	}
+	addWindowListener(handle) {
+		window.addEventListener(handle.windowEventName, handle.handler);
+		handle.registered = true;
+	}
+	removeWindowListener(handle) {
+		if (!handle) return;
+		window.removeEventListener(handle.windowEventName, handle.handler);
+		handle.registered = false;
+	}
+	sendRetainedArgumentsForEvent(eventName) {
+		const args = this.retainedEventArguments[eventName];
+		if (!args) return;
+		delete this.retainedEventArguments[eventName];
+		args.forEach((arg) => {
+			this.notifyListeners(eventName, arg);
+		});
+	}
+};
+/******** END WEB VIEW PLUGIN ********/
+/******** COOKIES PLUGIN ********/
+/**
+* Safely web encode a string value (inspired by js-cookie)
+* @param str The string value to encode
+*/
+var encode = (str) => encodeURIComponent(str).replace(/%(2[346B]|5E|60|7C)/g, decodeURIComponent).replace(/[()]/g, escape);
+/**
+* Safely web decode a string value (inspired by js-cookie)
+* @param str The string value to decode
+*/
+var decode = (str) => str.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
+var CapacitorCookiesPluginWeb = class extends WebPlugin {
+	async getCookies() {
+		const cookies = document.cookie;
+		const cookieMap = {};
+		cookies.split(";").forEach((cookie) => {
+			if (cookie.length <= 0) return;
+			let [key, value] = cookie.replace(/=/, "CAP_COOKIE").split("CAP_COOKIE");
+			key = decode(key).trim();
+			value = decode(value).trim();
+			cookieMap[key] = value;
+		});
+		return cookieMap;
+	}
+	async setCookie(options) {
+		try {
+			const encodedKey = encode(options.key);
+			const encodedValue = encode(options.value);
+			const expires = `; expires=${(options.expires || "").replace("expires=", "")}`;
+			const path = (options.path || "/").replace("path=", "");
+			const domain = options.url != null && options.url.length > 0 ? `domain=${options.url}` : "";
+			document.cookie = `${encodedKey}=${encodedValue || ""}${expires}; path=${path}; ${domain};`;
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async deleteCookie(options) {
+		try {
+			document.cookie = `${options.key}=; Max-Age=0`;
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async clearCookies() {
+		try {
+			const cookies = document.cookie.split(";") || [];
+			for (const cookie of cookies) document.cookie = cookie.replace(/^ +/, "").replace(/=.*/, `=;expires=${(/* @__PURE__ */ new Date()).toUTCString()};path=/`);
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async clearAllCookies() {
+		try {
+			await this.clearCookies();
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+};
+registerPlugin("CapacitorCookies", { web: () => new CapacitorCookiesPluginWeb() });
+/**
+* Read in a Blob value and return it as a base64 string
+* @param blob The blob value to convert to a base64 string
+*/
+var readBlobAsBase64 = async (blob) => new Promise((resolve, reject) => {
+	const reader = new FileReader();
+	reader.onload = () => {
+		const base64String = reader.result;
+		resolve(base64String.indexOf(",") >= 0 ? base64String.split(",")[1] : base64String);
+	};
+	reader.onerror = (error) => reject(error);
+	reader.readAsDataURL(blob);
+});
+/**
+* Normalize an HttpHeaders map by lowercasing all of the values
+* @param headers The HttpHeaders object to normalize
+*/
+var normalizeHttpHeaders = (headers = {}) => {
+	const originalKeys = Object.keys(headers);
+	return Object.keys(headers).map((k) => k.toLocaleLowerCase()).reduce((acc, key, index) => {
+		acc[key] = headers[originalKeys[index]];
+		return acc;
+	}, {});
+};
+/**
+* Builds a string of url parameters that
+* @param params A map of url parameters
+* @param shouldEncode true if you should encodeURIComponent() the values (true by default)
+*/
+var buildUrlParams = (params, shouldEncode = true) => {
+	if (!params) return null;
+	return Object.entries(params).reduce((accumulator, entry) => {
+		const [key, value] = entry;
+		let encodedValue;
+		let item;
+		if (Array.isArray(value)) {
+			item = "";
+			value.forEach((str) => {
+				encodedValue = shouldEncode ? encodeURIComponent(str) : str;
+				item += `${key}=${encodedValue}&`;
+			});
+			item.slice(0, -1);
+		} else {
+			encodedValue = shouldEncode ? encodeURIComponent(value) : value;
+			item = `${key}=${encodedValue}`;
+		}
+		return `${accumulator}&${item}`;
+	}, "").substr(1);
+};
+/**
+* Build the RequestInit object based on the options passed into the initial request
+* @param options The Http plugin options
+* @param extra Any extra RequestInit values
+*/
+var buildRequestInit = (options, extra = {}) => {
+	const output = Object.assign({
+		method: options.method || "GET",
+		headers: options.headers
+	}, extra);
+	const type = normalizeHttpHeaders(options.headers)["content-type"] || "";
+	if (typeof options.data === "string") output.body = options.data;
+	else if (type.includes("application/x-www-form-urlencoded")) {
+		const params = new URLSearchParams();
+		for (const [key, value] of Object.entries(options.data || {})) params.set(key, value);
+		output.body = params.toString();
+	} else if (type.includes("multipart/form-data") || options.data instanceof FormData) {
+		const form = new FormData();
+		if (options.data instanceof FormData) options.data.forEach((value, key) => {
+			form.append(key, value);
+		});
+		else for (const key of Object.keys(options.data)) form.append(key, options.data[key]);
+		output.body = form;
+		const headers = new Headers(output.headers);
+		headers.delete("content-type");
+		output.headers = headers;
+	} else if (type.includes("application/json") || typeof options.data === "object") output.body = JSON.stringify(options.data);
+	return output;
+};
+var CapacitorHttpPluginWeb = class extends WebPlugin {
+	/**
+	* Perform an Http request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async request(options) {
+		const requestInit = buildRequestInit(options, options.webFetchExtra);
+		const urlParams = buildUrlParams(options.params, options.shouldEncodeUrlParams);
+		const url = urlParams ? `${options.url}?${urlParams}` : options.url;
+		const response = await fetch(url, requestInit);
+		const contentType = response.headers.get("content-type") || "";
+		let { responseType = "text" } = response.ok ? options : {};
+		if (contentType.includes("application/json")) responseType = "json";
+		let data;
+		let blob;
+		switch (responseType) {
+			case "arraybuffer":
+			case "blob":
+				blob = await response.blob();
+				data = await readBlobAsBase64(blob);
+				break;
+			case "json":
+				data = await response.json();
+				break;
+			default: data = await response.text();
+		}
+		const headers = {};
+		response.headers.forEach((value, key) => {
+			headers[key] = value;
+		});
+		return {
+			data,
+			headers,
+			status: response.status,
+			url: response.url
+		};
+	}
+	/**
+	* Perform an Http GET request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async get(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "GET" }));
+	}
+	/**
+	* Perform an Http POST request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async post(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "POST" }));
+	}
+	/**
+	* Perform an Http PUT request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async put(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "PUT" }));
+	}
+	/**
+	* Perform an Http PATCH request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async patch(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "PATCH" }));
+	}
+	/**
+	* Perform an Http DELETE request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async delete(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "DELETE" }));
+	}
+};
+registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
+// src/services/nativeDevice.ts
+var DeviceActivity = registerPlugin("DeviceActivity");
+function isNativeAndroid() {
+	return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+}
+async function fetchRealDeviceSnapshot() {
+	return DeviceActivity.getDeviceSnapshot();
+}
+async function openUsageAccessSettings() {
+	await DeviceActivity.openUsageAccessSettings();
+}
+async function openNativeAppInfo(packageName) {
+	await DeviceActivity.openAppInfo({ packageName });
+}
+async function killNativeBackgroundApp(packageName) {
+	await DeviceActivity.killBackgroundApp({ packageName });
+}
+async function killAllNativeBackground(excludePackages = []) {
+	return DeviceActivity.killAllBackground({ excludePackages });
+}
 // src/App.tsx
 var STORAGE_KEY_DEVICES = "clearline_devices_v1";
 var STORAGE_KEY_LOG = "clearline_cleared_log_v1";
@@ -16061,18 +16699,35 @@ var VIEW_META = {
 	},
 	apps: {
 		title: "All Applications",
-		subtitle: "Usage time, background activity, RAM, and cache across every app."
+		subtitle: "User and system apps with usage time, cache size, and activity details."
 	},
 	processes: {
 		title: "Background Processes",
-		subtitle: "Inspect running services, wake locks, CPU, and memory usage."
+		subtitle: "Inspect running app and system services and terminate background tasks."
 	},
 	history: {
 		title: "Cleared Log",
 		subtitle: "Audit trail of cleared app caches, timelines, and stopped processes."
 	}
 };
-function loadInitialDevices() {
+function createPlaceholderAndroidDevice() {
+	return {
+		id: "android-device",
+		name: "Android Device",
+		osVersion: "Reading device...",
+		totalRamMb: 4096,
+		osReservedRamMb: 0,
+		availableRamMb: 4096,
+		storageTotalGb: 128,
+		batteryLevel: 100,
+		lastSyncedLabel: "Scanning...",
+		isRealDevice: true,
+		usageAccessGranted: false,
+		apps: []
+	};
+}
+function loadInitialDevices(nativeMode) {
+	if (nativeMode) return [createPlaceholderAndroidDevice()];
 	try {
 		const raw = localStorage.getItem(STORAGE_KEY_DEVICES);
 		if (raw) {
@@ -16096,8 +16751,10 @@ function cloneDevices(devices) {
 	return JSON.parse(JSON.stringify(devices));
 }
 function App() {
-	const [devices, setDevices] = import_react.useState(loadInitialDevices);
+	const nativeAndroid = import_react.useMemo(() => isNativeAndroid(), []);
+	const [devices, setDevices] = import_react.useState(() => loadInitialDevices(nativeAndroid));
 	const [activeDeviceId, setActiveDeviceId] = import_react.useState(() => {
+		if (nativeAndroid) return "android-device";
 		try {
 			const saved = localStorage.getItem(STORAGE_KEY_DEVICE_ID);
 			if (saved) return saved;
@@ -16108,7 +16765,8 @@ function App() {
 	const [clearedLog, setClearedLog] = import_react.useState(loadInitialLog);
 	const [inspectedAppId, setInspectedAppId] = import_react.useState(null);
 	const [clearModalOpen, setClearModalOpen] = import_react.useState(false);
-	const [scanning, setScanning] = import_react.useState(false);
+	const [scanning, setScanning] = import_react.useState(nativeAndroid);
+	const [scanError, setScanError] = import_react.useState(null);
 	const [darkMode, setDarkMode] = import_react.useState(() => {
 		try {
 			return localStorage.getItem(STORAGE_KEY_THEME) === "dark";
@@ -16122,37 +16780,6 @@ function App() {
 	const activeDevice = import_react.useMemo(() => devices.find((d) => d.id === activeDeviceId) ?? devices[0], [devices, activeDeviceId]);
 	const inspectedApp = import_react.useMemo(() => activeDevice.apps.find((a) => a.id === inspectedAppId) ?? null, [activeDevice.apps, inspectedAppId]);
 	const activeProcessCount = import_react.useMemo(() => activeDevice.apps.reduce((sum, a) => sum + getAppActiveProcessCount(a), 0), [activeDevice.apps]);
-	import_react.useEffect(() => {
-		document.documentElement.classList.toggle("dark", darkMode);
-		try {
-			localStorage.setItem(STORAGE_KEY_THEME, darkMode ? "dark" : "light");
-		} catch {}
-	}, [darkMode]);
-	import_react.useEffect(() => {
-		try {
-			localStorage.setItem(STORAGE_KEY_DEVICES, JSON.stringify(devices));
-		} catch {}
-	}, [devices]);
-	import_react.useEffect(() => {
-		try {
-			localStorage.setItem(STORAGE_KEY_LOG, JSON.stringify(clearedLog));
-		} catch {}
-	}, [clearedLog]);
-	import_react.useEffect(() => {
-		try {
-			localStorage.setItem(STORAGE_KEY_DEVICE_ID, activeDeviceId);
-		} catch {}
-	}, [activeDeviceId]);
-	import_react.useEffect(() => {
-		const onKeyDown = (e) => {
-			if (e.key === "Escape") {
-				if (clearModalOpen) setClearModalOpen(false);
-				else if (inspectedAppId) setInspectedAppId(null);
-			}
-		};
-		window.addEventListener("keydown", onKeyDown);
-		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [clearModalOpen, inspectedAppId]);
 	const showToast = import_react.useCallback((message, canUndo = false) => {
 		if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
 		setToast({
@@ -16164,8 +16791,66 @@ function App() {
 			setToast(null);
 		}, 5200);
 	}, []);
+	const loadNativeSnapshot = import_react.useCallback(async (silent = false) => {
+		if (!nativeAndroid) return;
+		if (!silent) setScanning(true);
+		setScanError(null);
+		try {
+			const snapshot = await fetchRealDeviceSnapshot();
+			setDevices([snapshot]);
+			setActiveDeviceId(snapshot.id);
+			if (!silent) showToast(`Scanned ${snapshot.name}: ${snapshot.apps.length} apps loaded.`, false);
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "Unable to read device information.";
+			setScanError(msg);
+		} finally {
+			setScanning(false);
+		}
+	}, [nativeAndroid, showToast]);
+	import_react.useEffect(() => {
+		if (!nativeAndroid) return;
+		loadNativeSnapshot(true);
+		const onVisibility = () => {
+			if (document.visibilityState === "visible") loadNativeSnapshot(true);
+		};
+		document.addEventListener("visibilitychange", onVisibility);
+		return () => document.removeEventListener("visibilitychange", onVisibility);
+	}, [nativeAndroid, loadNativeSnapshot]);
+	import_react.useEffect(() => {
+		document.documentElement.classList.toggle("dark", darkMode);
+		try {
+			localStorage.setItem(STORAGE_KEY_THEME, darkMode ? "dark" : "light");
+		} catch {}
+	}, [darkMode]);
+	import_react.useEffect(() => {
+		if (nativeAndroid) return;
+		try {
+			localStorage.setItem(STORAGE_KEY_DEVICES, JSON.stringify(devices));
+		} catch {}
+	}, [devices, nativeAndroid]);
+	import_react.useEffect(() => {
+		try {
+			localStorage.setItem(STORAGE_KEY_LOG, JSON.stringify(clearedLog));
+		} catch {}
+	}, [clearedLog]);
+	import_react.useEffect(() => {
+		if (nativeAndroid) return;
+		try {
+			localStorage.setItem(STORAGE_KEY_DEVICE_ID, activeDeviceId);
+		} catch {}
+	}, [activeDeviceId, nativeAndroid]);
+	import_react.useEffect(() => {
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") {
+				if (clearModalOpen) setClearModalOpen(false);
+				else if (inspectedAppId) setInspectedAppId(null);
+			}
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [clearModalOpen, inspectedAppId]);
 	const commitChange = import_react.useCallback((updater, logEntry, toastText, allowUndo = true) => {
-		if (allowUndo) undoSnapshotRef.current = {
+		if (allowUndo && !nativeAndroid) undoSnapshotRef.current = {
 			devices: cloneDevices(devices),
 			log: [...clearedLog]
 		};
@@ -16181,12 +16866,13 @@ function App() {
 			timestamp: nowLabel,
 			deviceName: activeDevice.name
 		}, ...prev]);
-		showToast(toastText, allowUndo);
+		showToast(toastText, allowUndo && !nativeAndroid);
 	}, [
 		activeDevice.id,
 		activeDevice.name,
 		clearedLog,
 		devices,
+		nativeAndroid,
 		showToast
 	]);
 	const handleUndo = () => {
@@ -16197,8 +16883,31 @@ function App() {
 		setToast(null);
 		showToast("Previous device activity state restored.", false);
 	};
+	const handleGrantUsageAccess = async () => {
+		try {
+			await openUsageAccessSettings();
+			showToast("Enable Usage Access for Clearline, then return to this app.", false);
+		} catch {
+			showToast("Open Settings → Apps → Special access → Usage data access.", false);
+		}
+	};
+	const handleOpenAppInfo = async (packageName) => {
+		if (!nativeAndroid) {
+			showToast(`On Android, this opens App Info for ${packageName}.`, false);
+			return;
+		}
+		try {
+			await openNativeAppInfo(packageName);
+		} catch {
+			showToast(`Could not open App Info for ${packageName}.`, false);
+		}
+	};
 	const handleScan = () => {
 		if (scanning) return;
+		if (nativeAndroid) {
+			loadNativeSnapshot(false);
+			return;
+		}
 		setScanning(true);
 		window.setTimeout(() => {
 			setDevices((prev) => prev.map((d) => d.id === activeDevice.id ? {
@@ -16212,7 +16921,41 @@ function App() {
 			showToast(`Refreshed snapshot for ${activeDevice.name}.`, false);
 		}, 380);
 	};
-	const handleClearAllConfirm = (options) => {
+	const handleClearAllConfirm = async (options) => {
+		if (nativeAndroid) {
+			if (options.stopProcesses) {
+				const exclude = options.includeExempt ? [] : activeDevice.apps.filter((a) => a.exemptFromClearAll).map((a) => a.packageName);
+				try {
+					const res = await killAllNativeBackground(exclude);
+					commitChange((apps) => apps.map((app) => {
+						if (!options.includeExempt && app.exemptFromClearAll) return app;
+						return {
+							...app,
+							events: options.clearHistory ? [] : app.events,
+							processes: app.processes.map((p) => p.protected ? p : {
+								...p,
+								state: "stopped",
+								wakeLocks: 0
+							})
+						};
+					}), {
+						scope: "all",
+						targetLabel: `${res.attempted} apps`,
+						summary: `Sent killBackgroundProcesses to ${res.attempted} packages (${res.skipped} skipped).`,
+						processesStopped: res.attempted,
+						eventsCleared: options.clearHistory ? activeDevice.apps.reduce((s, a) => s + a.events.length, 0) : 0,
+						cacheFreedMb: 0,
+						ramFreedMb: 0
+					}, `Requested background cleanup across ${res.attempted} apps.`, false);
+					window.setTimeout(() => {
+						loadNativeSnapshot(true);
+					}, 800);
+				} catch {
+					showToast("Unable to terminate background processes.", false);
+				}
+			}
+			return;
+		}
 		let processesStopped = 0;
 		let ramFreedMb = 0;
 		let eventsCleared = 0;
@@ -16272,6 +17015,10 @@ function App() {
 	const handleClearApp = (appId) => {
 		const app = activeDevice.apps.find((a) => a.id === appId);
 		if (!app) return;
+		if (nativeAndroid) {
+			handleOpenAppInfo(app.packageName);
+			return;
+		}
 		const eventsCleared = app.events.length;
 		const cacheFreedMb = app.cacheMb;
 		if (eventsCleared === 0 && cacheFreedMb === 0) return;
@@ -16318,7 +17065,12 @@ function App() {
 	};
 	const handleClearAppCache = (appId) => {
 		const app = activeDevice.apps.find((a) => a.id === appId);
-		if (!app || app.cacheMb === 0) return;
+		if (!app) return;
+		if (nativeAndroid) {
+			handleOpenAppInfo(app.packageName);
+			return;
+		}
+		if (app.cacheMb === 0) return;
 		const cacheFreedMb = app.cacheMb;
 		commitChange((apps) => apps.map((a) => a.id === appId ? {
 			...a,
@@ -16333,9 +17085,34 @@ function App() {
 			ramFreedMb: 0
 		}, `Cleared ${formatMb(cacheFreedMb)} cache for ${app.name}.`);
 	};
-	const handleStopApp = (appId) => {
+	const handleStopApp = async (appId) => {
 		const app = activeDevice.apps.find((a) => a.id === appId);
-		if (!app || app.isSystem) return;
+		if (!app) return;
+		if (nativeAndroid) {
+			try {
+				await killNativeBackgroundApp(app.packageName);
+				commitChange((apps) => apps.map((a) => a.id === appId ? {
+					...a,
+					processes: a.processes.map((p) => p.protected ? p : {
+						...p,
+						state: "stopped",
+						wakeLocks: 0
+					})
+				} : a), {
+					scope: "app",
+					targetLabel: app.name,
+					summary: `Killed background processes for ${app.packageName}.`,
+					processesStopped: 1,
+					eventsCleared: 0,
+					cacheFreedMb: 0,
+					ramFreedMb: 0
+				}, `Sent stop signal to ${app.name}. Use Force Stop for full halt.`, false);
+			} catch (err) {
+				showToast(err instanceof Error ? err.message : `Cannot stop ${app.name}.`, false);
+			}
+			return;
+		}
+		if (app.isSystem) return;
 		let processesStopped = 0;
 		let ramFreedMb = 0;
 		for (const p of app.processes) if (p.state !== "stopped" && !p.protected) {
@@ -16366,7 +17143,12 @@ function App() {
 	const handleStopProcess = (appId, processId) => {
 		const app = activeDevice.apps.find((a) => a.id === appId);
 		const proc = app?.processes.find((p) => p.id === processId);
-		if (!app || !proc || proc.protected || proc.state === "stopped") return;
+		if (!app || !proc || proc.protected) return;
+		if (nativeAndroid) {
+			handleStopApp(appId);
+			return;
+		}
+		if (proc.state === "stopped") return;
 		const ramFreedMb = proc.ramMb;
 		commitChange((apps) => apps.map((a) => a.id === appId ? {
 			...a,
@@ -16406,6 +17188,10 @@ function App() {
 		}, `Removed activity event from ${app.name}.`);
 	};
 	const handleBulkClear = (appIds) => {
+		if (nativeAndroid) {
+			handleBulkStop(appIds);
+			return;
+		}
 		const idSet = new Set(appIds);
 		let eventsCleared = 0;
 		let cacheFreedMb = 0;
@@ -16433,7 +17219,30 @@ function App() {
 			ramFreedMb: 0
 		}, `Cleared ${appIds.length} apps (${formatMb(cacheFreedMb)} cache removed).`);
 	};
-	const handleBulkStop = (appIds) => {
+	const handleBulkStop = async (appIds) => {
+		if (nativeAndroid) {
+			const targetPkgs = activeDevice.apps.filter((a) => appIds.includes(a.id) && !a.processes.some((p) => p.protected)).map((a) => a.packageName);
+			for (const pkg of targetPkgs) try {
+				await killNativeBackgroundApp(pkg);
+			} catch {}
+			commitChange((apps) => apps.map((a) => targetPkgs.includes(a.packageName) ? {
+				...a,
+				processes: a.processes.map((p) => p.protected ? p : {
+					...p,
+					state: "stopped",
+					wakeLocks: 0
+				})
+			} : a), {
+				scope: "bulk",
+				targetLabel: `${targetPkgs.length} selected apps`,
+				summary: `Sent killBackgroundProcesses to ${targetPkgs.length} packages.`,
+				processesStopped: targetPkgs.length,
+				eventsCleared: 0,
+				cacheFreedMb: 0,
+				ramFreedMb: 0
+			}, `Stopped background tasks for ${targetPkgs.length} selected apps.`, false);
+			return;
+		}
 		const idSet = new Set(appIds);
 		let processesStopped = 0;
 		let ramFreedMb = 0;
@@ -16466,6 +17275,11 @@ function App() {
 		}, `Stopped ${processesStopped} processes · freed ${formatMb(ramFreedMb)} RAM.`);
 	};
 	const handleStopIdleProcesses = () => {
+		if (nativeAndroid) {
+			const idleIds = activeDevice.apps.filter((a) => a.processes.some((p) => !p.protected && (p.state === "idle" || p.state === "cached"))).map((a) => a.id);
+			handleBulkStop(idleIds);
+			return;
+		}
 		let processesStopped = 0;
 		let ramFreedMb = 0;
 		commitChange((apps) => apps.map((a) => ({
@@ -16495,7 +17309,32 @@ function App() {
 			ramFreedMb
 		}, `Ended ${processesStopped} cached/idle processes · freed ${formatMb(ramFreedMb)} RAM.`);
 	};
-	const handleStopNonEssential = () => {
+	const handleStopNonEssential = async () => {
+		if (nativeAndroid) {
+			const exclude = activeDevice.apps.filter((a) => a.exemptFromClearAll).map((a) => a.packageName);
+			try {
+				const res = await killAllNativeBackground(exclude);
+				commitChange((apps) => apps.map((a) => a.exemptFromClearAll ? a : {
+					...a,
+					processes: a.processes.map((p) => p.protected ? p : {
+						...p,
+						state: "stopped",
+						wakeLocks: 0
+					})
+				}), {
+					scope: "bulk",
+					targetLabel: "All Non-Essential Apps",
+					summary: `Killed background tasks across ${res.attempted} apps.`,
+					processesStopped: res.attempted,
+					eventsCleared: 0,
+					cacheFreedMb: 0,
+					ramFreedMb: 0
+				}, `Cleared background tasks across ${res.attempted} apps.`, false);
+			} catch {
+				showToast("Unable to terminate background tasks.", false);
+			}
+			return;
+		}
 		let processesStopped = 0;
 		let ramFreedMb = 0;
 		commitChange((apps) => apps.map((a) => {
@@ -16555,6 +17394,10 @@ function App() {
 		} : a), null, nextVal ? `Pinned ${app.name} — exempt from Clear All.` : `Unpinned ${app.name}.`, false);
 	};
 	const handleRestoreDemo = () => {
+		if (nativeAndroid) {
+			loadNativeSnapshot(false);
+			return;
+		}
 		const fresh = createInitialDevices();
 		setDevices(fresh);
 		setInspectedAppId(null);
@@ -16565,6 +17408,7 @@ function App() {
 		showToast("Cleared audit log history.", false);
 	};
 	const viewInfo = VIEW_META[activeView];
+	const needsUsageAccess = nativeAndroid && activeDevice.usageAccessGranted === false;
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100",
 		children: [
@@ -16577,6 +17421,7 @@ function App() {
 					setActiveDeviceId(id);
 					setInspectedAppId(null);
 				},
+				isRealDevice: nativeAndroid,
 				activeProcessCount,
 				historyCount: clearedLog.length,
 				darkMode,
@@ -16643,7 +17488,21 @@ function App() {
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "mb-4 flex items-center justify-between gap-3 lg:hidden",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("select", {
+							children: [nativeAndroid ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex-1 min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "truncate text-xs font-semibold text-slate-900 dark:text-slate-100",
+									children: activeDevice.name
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "truncate text-[11px] text-slate-500 tabular-nums dark:text-slate-400",
+									children: [
+										activeDevice.osVersion,
+										" · ",
+										activeDevice.batteryLevel,
+										"% battery"
+									]
+								})]
+							}) : /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 								"aria-label": "Select device snapshot",
 								value: activeDevice.id,
 								onChange: (e) => {
@@ -16663,12 +17522,37 @@ function App() {
 								type: "button",
 								onClick: handleScan,
 								disabled: scanning,
-								className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200",
+								className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 shrink-0",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, {
 									className: `h-3.5 w-3.5 ${scanning ? "animate-spin" : ""}`,
 									"aria-hidden": "true"
 								}), "Scan"]
 							})]
+						}),
+						needsUsageAccess && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "mb-5 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900/60 dark:bg-amber-950/40",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-start gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, {
+									className: "mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-400",
+									"aria-hidden": "true"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-sm font-semibold text-amber-950 dark:text-amber-100",
+									children: "Usage Access required for activity times & cache sizes"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "mt-0.5 text-xs text-amber-900/80 dark:text-amber-200/80",
+									children: "Your installed & system apps are listed below. Allow Usage Access in Samsung Settings so Clearline can read screen time, background services, activity logs, and cache storage."
+								})] })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => void handleGrantUsageAccess(),
+								className: "shrink-0 rounded-lg bg-amber-700 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-amber-800 whitespace-nowrap",
+								children: "Grant Usage Access"
+							})]
+						}),
+						scanError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200",
+							children: scanError
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "mb-6",
@@ -16683,25 +17567,31 @@ function App() {
 						activeView === "overview" && /* @__PURE__ */ import_jsx_runtime.jsx(OverviewView, {
 							device: activeDevice,
 							loading: scanning,
+							isRealDevice: nativeAndroid,
 							onInspectApp: setInspectedAppId,
 							onClearApp: handleClearApp,
-							onStopApp: handleStopApp,
+							onStopApp: (id) => void handleStopApp(id),
+							onOpenAppInfo: (pkg) => void handleOpenAppInfo(pkg),
 							onNavigate: setActiveView
 						}),
 						activeView === "apps" && /* @__PURE__ */ import_jsx_runtime.jsx(AppsView, {
 							apps: activeDevice.apps,
+							isRealDevice: nativeAndroid,
 							onInspectApp: setInspectedAppId,
 							onClearApp: handleClearApp,
-							onStopApp: handleStopApp,
+							onStopApp: (id) => void handleStopApp(id),
+							onOpenAppInfo: (pkg) => void handleOpenAppInfo(pkg),
 							onBulkClear: handleBulkClear,
-							onBulkStop: handleBulkStop
+							onBulkStop: (ids) => void handleBulkStop(ids)
 						}),
 						activeView === "processes" && /* @__PURE__ */ import_jsx_runtime.jsx(ProcessesView, {
 							apps: activeDevice.apps,
+							isRealDevice: nativeAndroid,
 							onInspectApp: setInspectedAppId,
 							onStopProcess: handleStopProcess,
+							onOpenAppInfo: (pkg) => void handleOpenAppInfo(pkg),
 							onStopIdleProcesses: handleStopIdleProcesses,
-							onStopNonEssential: handleStopNonEssential
+							onStopNonEssential: () => void handleStopNonEssential()
 						}),
 						activeView === "history" && /* @__PURE__ */ import_jsx_runtime.jsx(HistoryView, {
 							entries: clearedLog,
@@ -16713,10 +17603,12 @@ function App() {
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx(AppDetailDrawer, {
 				app: inspectedApp,
+				isRealDevice: nativeAndroid,
 				onClose: () => setInspectedAppId(null),
 				onClearHistory: handleClearAppHistory,
 				onClearCache: handleClearAppCache,
-				onStopApp: handleStopApp,
+				onStopApp: (id) => void handleStopApp(id),
+				onOpenAppInfo: (pkg) => void handleOpenAppInfo(pkg),
 				onStopProcess: handleStopProcess,
 				onDeleteEvent: handleDeleteEvent,
 				onToggleRestrict: handleToggleRestrict,
@@ -16727,7 +17619,7 @@ function App() {
 				apps: activeDevice.apps,
 				deviceName: activeDevice.name,
 				onClose: () => setClearModalOpen(false),
-				onConfirm: handleClearAllConfirm
+				onConfirm: (opts) => void handleClearAllConfirm(opts)
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx(ToastBar, {
 				toast,

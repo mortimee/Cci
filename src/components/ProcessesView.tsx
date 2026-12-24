@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Lock, PauseCircle, Search, Square } from 'lucide-react';
+import { ExternalLink, Lock, PauseCircle, Search, Square } from 'lucide-react';
 import type { AppActivity, BackgroundProcess } from '../types/activity';
 import { formatDuration, formatMb } from '../utils/format';
 import { AppIcon } from './AppIcon';
@@ -12,16 +12,20 @@ interface FlattenedProcess {
 
 interface ProcessesViewProps {
   apps: AppActivity[];
+  isRealDevice: boolean;
   onInspectApp: (appId: string) => void;
   onStopProcess: (appId: string, processId: string) => void;
+  onOpenAppInfo: (packageName: string) => void;
   onStopIdleProcesses: () => void;
   onStopNonEssential: () => void;
 }
 
 export function ProcessesView({
   apps,
+  isRealDevice,
   onInspectApp,
   onStopProcess,
+  onOpenAppInfo,
   onStopIdleProcesses,
   onStopNonEssential,
 }: ProcessesViewProps) {
@@ -30,6 +34,7 @@ export function ProcessesView({
   const [stateFilter, setStateFilter] = useState<'all' | 'running' | 'cached' | 'idle' | 'stopped'>(
     'all',
   );
+  const [visibleCount, setVisibleCount] = useState(80);
 
   const allRows = useMemo<FlattenedProcess[]>(() => {
     const items: FlattenedProcess[] = [];
@@ -42,7 +47,8 @@ export function ProcessesView({
       const order = { running: 0, cached: 1, idle: 2, stopped: 3 };
       const diff = order[a.process.state] - order[b.process.state];
       if (diff !== 0) return diff;
-      return b.process.ramMb - a.process.ramMb;
+      if (b.process.ramMb !== a.process.ramMb) return b.process.ramMb - a.process.ramMb;
+      return b.process.runningMinutes - a.process.runningMinutes;
     });
   }, [apps]);
 
@@ -60,7 +66,7 @@ export function ProcessesView({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return allRows.filter(({ app, process }) => {
-      if (!showSystem && process.protected) return false;
+      if (!showSystem && app.isSystem) return false;
       if (stateFilter !== 'all' && process.state !== stateFilter) return false;
       if (q) {
         return (
@@ -74,37 +80,41 @@ export function ProcessesView({
     });
   }, [allRows, query, showSystem, stateFilter]);
 
+  const displayed = filtered.slice(0, visibleCount);
+
   return (
     <div className="space-y-4">
-      {/* Live Process Summary Strip */}
       <section className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 md:grid-cols-4 dark:border-slate-800 dark:bg-slate-800">
         <div className="bg-white p-4 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Active Services</p>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Active / Recent</p>
           <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums dark:text-slate-100">
             {activeRows.length}
           </p>
         </div>
         <div className="bg-white p-4 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Allocated RAM</p>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Listed</p>
           <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums dark:text-slate-100">
-            {formatMb(totalRam)}
+            {allRows.length}
           </p>
         </div>
         <div className="bg-white p-4 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Background CPU</p>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {isRealDevice ? 'Active Services' : 'Background CPU'}
+          </p>
           <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums dark:text-slate-100">
-            {totalCpu}%
+            {isRealDevice ? totalWakeLocks : `${totalCpu}%`}
           </p>
         </div>
         <div className="bg-white p-4 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Wake Locks Held</p>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {isRealDevice ? 'Non-Essential Active' : 'Allocated RAM'}
+          </p>
           <p className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums dark:text-slate-100">
-            {totalWakeLocks}
+            {isRealDevice ? nonEssentialCount : formatMb(totalRam)}
           </p>
         </div>
       </section>
 
-      {/* Toolbar */}
       <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1 max-w-sm">
@@ -115,7 +125,10 @@ export function ProcessesView({
             <input
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setVisibleCount(80);
+              }}
               placeholder="Search process name, app, or PID..."
               aria-label="Search background processes"
               className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-500"
@@ -134,12 +147,12 @@ export function ProcessesView({
             </button>
             <button
               type="button"
-              disabled={nonEssentialCount === 0}
+              disabled={!isRealDevice && nonEssentialCount === 0}
               onClick={onStopNonEssential}
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap"
             >
               <Square className="h-3 w-3" aria-hidden="true" />
-              Stop Non-Essential ({nonEssentialCount})
+              {isRealDevice ? 'Kill All Background' : `Stop Non-Essential (${nonEssentialCount})`}
             </button>
           </div>
         </div>
@@ -181,12 +194,11 @@ export function ProcessesView({
               onChange={(e) => setShowSystem(e.target.checked)}
               className="h-4 w-4 rounded border-slate-300 accent-blue-600 dark:border-slate-600"
             />
-            Show protected system services
+            Show system app processes
           </label>
         </div>
       </div>
 
-      {/* Processes Table */}
       <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
@@ -195,18 +207,15 @@ export function ProcessesView({
                 <th className="px-5 py-3">Process &amp; App</th>
                 <th className="px-4 py-3 text-right">PID</th>
                 <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3 text-right">RAM</th>
-                <th className="px-4 py-3 text-right">CPU</th>
                 <th className="px-4 py-3 text-right">Runtime</th>
-                <th className="px-4 py-3 text-right">Wake Locks</th>
                 <th className="px-4 py-3">State</th>
-                <th className="px-5 py-3 text-right">Action</th>
+                <th className="px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm dark:divide-slate-800/80">
-              {filtered.length === 0 ? (
+              {displayed.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-6 py-12 text-center">
+                  <td colSpan={6} className="px-6 py-12 text-center">
                     <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                       No processes match the current filter
                     </p>
@@ -216,7 +225,7 @@ export function ProcessesView({
                   </td>
                 </tr>
               ) : (
-                filtered.map(({ app, process }) => (
+                displayed.map(({ app, process }) => (
                   <tr
                     key={process.id}
                     className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
@@ -234,28 +243,19 @@ export function ProcessesView({
                           </div>
                           <div className="truncate text-xs text-slate-500 dark:text-slate-400">
                             {app.name}
-                            {app.exemptFromClearAll && !process.protected ? ' · Pinned' : ''}
+                            {app.isSystem ? ' · System' : ''}
                           </div>
                         </div>
                       </button>
                     </td>
                     <td className="px-4 py-3 text-right font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap dark:text-slate-400">
-                      {process.pid}
+                      {process.pid > 0 ? process.pid : '—'}
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap dark:text-slate-300">
                       {process.serviceType}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono text-xs text-slate-900 tabular-nums whitespace-nowrap dark:text-slate-100">
-                      {formatMb(process.ramMb)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-300">
-                      {process.cpuPercent.toFixed(1)}%
-                    </td>
                     <td className="px-4 py-3 text-right font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-300">
                       {formatDuration(process.runningMinutes)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap dark:text-slate-300">
-                      {process.wakeLocks}
                     </td>
                     <td className="px-4 py-3">
                       <ProcessStateText state={process.state} />
@@ -267,15 +267,27 @@ export function ProcessesView({
                           Protected
                         </span>
                       ) : (
-                        <button
-                          type="button"
-                          disabled={process.state === 'stopped'}
-                          onClick={() => onStopProcess(app.id, process.id)}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
-                        >
-                          <Square className="h-3 w-3" aria-hidden="true" />
-                          End
-                        </button>
+                        <div className="inline-flex items-center gap-1.5">
+                          {isRealDevice && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenAppInfo(app.packageName)}
+                              className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                            >
+                              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                              Force Stop
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={!isRealDevice && process.state === 'stopped'}
+                            onClick={() => onStopProcess(app.id, process.id)}
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
+                          >
+                            <Square className="h-3 w-3" aria-hidden="true" />
+                            End
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -284,6 +296,20 @@ export function ProcessesView({
             </tbody>
           </table>
         </div>
+        {displayed.length < filtered.length && (
+          <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+            <span>
+              Showing {displayed.length} of {filtered.length} processes
+            </span>
+            <button
+              type="button"
+              onClick={() => setVisibleCount((n) => n + 100)}
+              className="font-medium text-blue-700 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+            >
+              Show 100 more
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

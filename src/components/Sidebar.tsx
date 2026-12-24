@@ -16,6 +16,7 @@ interface SidebarProps {
   devices: DeviceProfile[];
   activeDeviceId: string;
   onSelectDevice: (id: string) => void;
+  isRealDevice: boolean;
   activeProcessCount: number;
   historyCount: number;
   darkMode: boolean;
@@ -35,6 +36,7 @@ export function Sidebar({
   devices,
   activeDeviceId,
   onSelectDevice,
+  isRealDevice,
   activeProcessCount,
   historyCount,
   darkMode,
@@ -44,7 +46,6 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-[248px] lg:shrink-0 lg:flex-col lg:border-r lg:border-slate-200 lg:bg-white dark:lg:border-slate-800 dark:lg:bg-slate-900">
         <div className="flex h-16 items-center px-6 border-b border-slate-200 dark:border-slate-800">
           <button
@@ -57,30 +58,34 @@ export function Sidebar({
         </div>
 
         <div className="px-4 pt-5 pb-3">
-          <label
-            htmlFor="device-selector"
-            className="block px-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5"
-          >
-            Connected Snapshot
-          </label>
-          <div className="relative">
-            <select
-              id="device-selector"
-              value={activeDeviceId}
-              onChange={(e) => onSelectDevice(e.target.value)}
-              className="w-full appearance-none rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 pr-8 text-sm font-medium text-slate-900 transition-colors hover:border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:hover:border-slate-600"
-            >
-              {devices.map((device) => (
-                <option key={device.id} value={device.id}>
-                  {device.name}
-                </option>
-              ))}
-            </select>
-            <Smartphone
-              className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
+          <div className="px-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+            {isRealDevice ? 'This Device' : 'Connected Snapshot'}
           </div>
+          {isRealDevice ? (
+            <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-900 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100">
+              <Smartphone className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+              <span className="truncate">{activeDevice.name}</span>
+            </div>
+          ) : (
+            <div className="relative">
+              <select
+                id="device-selector"
+                value={activeDeviceId}
+                onChange={(e) => onSelectDevice(e.target.value)}
+                className="w-full appearance-none rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 pr-8 text-sm font-medium text-slate-900 transition-colors hover:border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:hover:border-slate-600"
+              >
+                {devices.map((device) => (
+                  <option key={device.id} value={device.id}>
+                    {device.name}
+                  </option>
+                ))}
+              </select>
+              <Smartphone
+                className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+            </div>
+          )}
           <div className="mt-2 flex items-center justify-between px-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             <span className="truncate">{activeDevice.osVersion}</span>
             <span className="inline-flex items-center gap-1 shrink-0 ml-2">
@@ -136,12 +141,13 @@ export function Sidebar({
             </span>
           </button>
           <p className="px-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-            Interactive device snapshot stored locally in this browser.
+            {isRealDevice
+              ? 'Reading live device metrics via Android system APIs.'
+              : 'Interactive device snapshot stored locally in this browser.'}
           </p>
         </div>
       </aside>
 
-      {/* Mobile Bottom Tab Bar (<= 60px high, well within 15% mobile sticky cap) */}
       <nav
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-30 flex h-[60px] items-center justify-around border-t border-slate-200 bg-white/95 backdrop-blur-sm lg:hidden dark:border-slate-800 dark:bg-slate-900/95"

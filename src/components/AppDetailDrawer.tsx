@@ -1,6 +1,7 @@
 import {
   Clock,
   Eraser,
+  ExternalLink,
   Lock,
   Pin,
   ShieldAlert,
@@ -24,10 +25,12 @@ import { AppStatusText, ProcessStateText } from './StatusText';
 
 interface AppDetailDrawerProps {
   app: AppActivity | null;
+  isRealDevice: boolean;
   onClose: () => void;
   onClearHistory: (appId: string) => void;
   onClearCache: (appId: string) => void;
   onStopApp: (appId: string) => void;
+  onOpenAppInfo: (packageName: string) => void;
   onStopProcess: (appId: string, processId: string) => void;
   onDeleteEvent: (appId: string, eventId: string) => void;
   onToggleRestrict: (appId: string) => void;
@@ -37,21 +40,23 @@ interface AppDetailDrawerProps {
 const WEEK_DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 const EVENT_TYPE_LABELS: Record<AppActivity['events'][number]['type'], string> = {
-  launch: 'App Launch',
-  background_sync: 'Background Sync',
+  launch: 'App Activity',
+  background_sync: 'Background Service',
   location: 'Location Poll',
   media: 'Media Session',
   notification: 'Notification',
-  network: 'Network Transfer',
-  sensor: 'Sensor Access',
+  network: 'Activity State',
+  sensor: 'Standby Bucket',
 };
 
 export function AppDetailDrawer({
   app,
+  isRealDevice,
   onClose,
   onClearHistory,
   onClearCache,
   onStopApp,
+  onOpenAppInfo,
   onStopProcess,
   onDeleteEvent,
   onToggleRestrict,
@@ -74,7 +79,6 @@ export function AppDetailDrawer({
       aria-modal="true"
       aria-labelledby="drawer-app-title"
     >
-      {/* Backdrop */}
       <button
         type="button"
         aria-label="Close inspector"
@@ -82,9 +86,7 @@ export function AppDetailDrawer({
         className="absolute inset-0 bg-slate-950/35 backdrop-blur-[1px] transition-opacity"
       />
 
-      {/* Drawer panel */}
       <aside className="relative flex h-full w-full max-w-xl flex-col border-l border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
-        {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5 dark:border-slate-800">
           <div className="flex items-center gap-3.5 min-w-0">
             <AppIcon icon={app.icon} tone={app.accentTone} size="lg" />
@@ -102,7 +104,10 @@ export function AppDetailDrawer({
                 {app.packageName} · v{app.version}
               </p>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                {app.category} · Last opened {formatRelativeTime(app.lastOpenedMinutesAgo)}
+                {app.isSystem ? 'System App' : 'User App'} · {app.category}
+                {app.lastOpenedMinutesAgo < 1440
+                  ? ` · Last used ${formatRelativeTime(app.lastOpenedMinutesAgo)}`
+                  : ''}
               </p>
             </div>
           </div>
@@ -116,41 +121,61 @@ export function AppDetailDrawer({
           </button>
         </div>
 
-        {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
-          {/* Quick actions */}
           <div className="flex flex-wrap items-center gap-2">
+            {isRealDevice && (
+              <button
+                type="button"
+                onClick={() => onOpenAppInfo(app.packageName)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap"
+              >
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                Open App Info (Force Stop / Cache)
+              </button>
+            )}
             <button
               type="button"
-              disabled={app.events.length === 0}
-              onClick={() => onClearHistory(app.id)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap"
-            >
-              <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
-              Clear Activity ({app.events.length})
-            </button>
-            <button
-              type="button"
-              disabled={app.cacheMb === 0}
-              onClick={() => onClearCache(app.id)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 whitespace-nowrap"
-            >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Clear Cache ({formatMb(app.cacheMb)})
-            </button>
-            <button
-              type="button"
-              disabled={procCount === 0 || app.isSystem}
+              disabled={!isRealDevice && (procCount === 0 || app.isSystem)}
               onClick={() => onStopApp(app.id)}
-              title={app.isSystem ? 'Protected core system service' : undefined}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300 whitespace-nowrap"
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap ${
+                isRealDevice
+                  ? 'border border-slate-200 bg-white text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+              }`}
             >
               <Square className="h-3 w-3" aria-hidden="true" />
-              Force Stop
+              {isRealDevice ? 'Kill Background Processes' : 'Force Stop'}
             </button>
+            {!isRealDevice && (
+              <>
+                <button
+                  type="button"
+                  disabled={app.events.length === 0}
+                  onClick={() => onClearHistory(app.id)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap"
+                >
+                  <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
+                  Clear Activity ({app.events.length})
+                </button>
+                <button
+                  type="button"
+                  disabled={app.cacheMb === 0}
+                  onClick={() => onClearCache(app.id)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 whitespace-nowrap"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Clear Cache ({formatMb(app.cacheMb)})
+                </button>
+              </>
+            )}
           </div>
 
-          {/* Usage Breakdown */}
+          {isRealDevice && (
+            <p className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300">
+              Android allows apps to terminate background tasks via <strong>Kill Background Processes</strong>. For a full system <strong>Force stop</strong> or <strong>Clear cache</strong>, tap <strong>Open App Info</strong> above to jump straight to Samsung Settings for this app.
+            </p>
+          )}
+
           <section className="space-y-3 border-t border-slate-100 pt-5 dark:border-slate-800">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               Usage Breakdown
@@ -169,9 +194,9 @@ export function AppDetailDrawer({
                 </div>
               </div>
               <div className="bg-slate-50 p-3 dark:bg-slate-800/50">
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Battery Draw</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">Cache Size</div>
                 <div className="mt-1 font-mono text-sm font-semibold text-slate-900 tabular-nums dark:text-slate-100">
-                  {app.batteryPercent}%
+                  {formatMb(app.cacheMb)}
                 </div>
               </div>
             </div>
@@ -183,53 +208,51 @@ export function AppDetailDrawer({
               </div>
               <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
                 <span>Foreground {fgPct}%</span>
-                <span>
-                  Background {bgPct}% · Screen-off {formatDuration(app.screenOffMinutes)}
-                </span>
+                <span>Background {bgPct}%</span>
               </div>
             </div>
 
-            {/* 7-Day mini bar chart */}
-            <div className="pt-2">
-              <div className="mb-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                <span>7-Day Trend</span>
-                <span className="font-mono tabular-nums">
-                  Avg {formatDuration(app.weeklyMinutes.reduce((a, b) => a + b, 0) / 7)}/day
-                </span>
+            {!isRealDevice && (
+              <div className="pt-2">
+                <div className="mb-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                  <span>7-Day Trend</span>
+                  <span className="font-mono tabular-nums">
+                    Avg {formatDuration(app.weeklyMinutes.reduce((a, b) => a + b, 0) / 7)}/day
+                  </span>
+                </div>
+                <div className="flex items-end gap-2 h-16">
+                  {app.weeklyMinutes.map((mins, idx) => {
+                    const pct = Math.max(8, Math.round((mins / maxWeekMin) * 100));
+                    const isToday = idx === 6;
+                    return (
+                      <div key={idx} className="flex flex-1 flex-col items-center gap-1 h-full justify-end">
+                        <div
+                          title={`${formatDuration(mins)}`}
+                          style={{ height: `${pct}%` }}
+                          className={`w-full max-w-[32px] rounded-t-sm ${
+                            isToday
+                              ? 'bg-blue-600 dark:bg-blue-500'
+                              : 'bg-slate-200 dark:bg-slate-700'
+                          }`}
+                        />
+                        <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
+                          {WEEK_DAYS[idx]}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="flex items-end gap-2 h-16">
-                {app.weeklyMinutes.map((mins, idx) => {
-                  const pct = Math.max(8, Math.round((mins / maxWeekMin) * 100));
-                  const isToday = idx === 6;
-                  return (
-                    <div key={idx} className="flex flex-1 flex-col items-center gap-1 h-full justify-end">
-                      <div
-                        title={`${formatDuration(mins)}`}
-                        style={{ height: `${pct}%` }}
-                        className={`w-full max-w-[32px] rounded-t-sm ${
-                          isToday
-                            ? 'bg-blue-600 dark:bg-blue-500'
-                            : 'bg-slate-200 dark:bg-slate-700'
-                        }`}
-                      />
-                      <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
-                        {WEEK_DAYS[idx]}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            )}
           </section>
 
-          {/* Background Processes */}
           <section className="space-y-3 border-t border-slate-100 pt-5 dark:border-slate-800">
             <div className="flex items-baseline justify-between">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Background Processes
               </h3>
               <span className="font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                {procCount} active · {formatMb(ram)} RAM
+                {procCount} active{!isRealDevice ? ` · ${formatMb(ram)} RAM` : ''}
               </span>
             </div>
 
@@ -239,7 +262,7 @@ export function AppDetailDrawer({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-medium text-slate-900 dark:text-slate-100">
+                        <span className="font-mono text-xs font-medium text-slate-900 dark:text-slate-100 break-all">
                           {proc.name}
                         </span>
                         <ProcessStateText state={proc.state} />
@@ -251,12 +274,12 @@ export function AppDetailDrawer({
                     {proc.protected ? (
                       <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-slate-400 dark:text-slate-500">
                         <Lock className="h-3 w-3" aria-hidden="true" />
-                        System
+                        Protected
                       </span>
                     ) : (
                       <button
                         type="button"
-                        disabled={proc.state === 'stopped'}
+                        disabled={!isRealDevice && proc.state === 'stopped'}
                         onClick={() => onStopProcess(app.id, proc.id)}
                         className="shrink-0 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
                       >
@@ -265,13 +288,15 @@ export function AppDetailDrawer({
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
-                    <span>PID {proc.pid}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{formatMb(proc.ramMb)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{proc.cpuPercent.toFixed(1)}% CPU</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{proc.wakeLocks} wake locks</span>
+                    <span>{proc.pid > 0 ? `PID ${proc.pid}` : proc.serviceType}</span>
+                    {!isRealDevice && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{formatMb(proc.ramMb)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{proc.cpuPercent.toFixed(1)}% CPU</span>
+                      </>
+                    )}
                     <span aria-hidden="true">·</span>
                     <span>{formatDuration(proc.runningMinutes)} runtime</span>
                   </div>
@@ -280,7 +305,6 @@ export function AppDetailDrawer({
             </div>
           </section>
 
-          {/* Activity Timeline */}
           <section className="space-y-3 border-t border-slate-100 pt-5 dark:border-slate-800">
             <div className="flex items-baseline justify-between">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -294,12 +318,12 @@ export function AppDetailDrawer({
             {app.events.length === 0 ? (
               <div className="rounded-lg border border-dashed border-slate-200 px-4 py-6 text-center dark:border-slate-700">
                 <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                  Activity timeline is empty
+                  No recent events recorded
                 </p>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   {app.clearedAt
                     ? `Last cleared at ${app.clearedAt}.`
-                    : 'No events logged for this app today.'}
+                    : 'No foreground or background transitions logged in the past 24 hours.'}
                 </p>
               </div>
             ) : (
@@ -307,12 +331,12 @@ export function AppDetailDrawer({
                 {app.events.map((ev) => (
                   <li key={ev.id} className="flex items-start justify-between gap-3 p-3.5">
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-x-2 text-xs">
-                        <span className="font-medium text-slate-900 dark:text-slate-100">
-                          {ev.title}
-                        </span>
+                      <div className="text-xs font-medium text-slate-900 dark:text-slate-100">
+                        {ev.title}
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{ev.detail}</p>
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 break-all">
+                        {ev.detail}
+                      </p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-slate-400 tabular-nums dark:text-slate-500">
                         <span className="inline-flex items-center gap-1">
                           <Clock className="h-3 w-3" aria-hidden="true" />
@@ -320,8 +344,12 @@ export function AppDetailDrawer({
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>{EVENT_TYPE_LABELS[ev.type]}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{formatSeconds(ev.durationSec)}</span>
+                        {ev.durationSec > 0 && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{formatSeconds(ev.durationSec)}</span>
+                          </>
+                        )}
                         {ev.dataKb > 0 && (
                           <>
                             <span aria-hidden="true">·</span>
@@ -330,44 +358,47 @@ export function AppDetailDrawer({
                         )}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteEvent(app.id, ev.id)}
-                      aria-label={`Remove event: ${ev.title}`}
-                      className="shrink-0 rounded p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    {!isRealDevice && (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteEvent(app.id, ev.id)}
+                        aria-label={`Remove event: ${ev.title}`}
+                        className="shrink-0 rounded p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
             )}
           </section>
 
-          {/* Controls */}
           <section className="space-y-3 border-t border-slate-100 pt-5 dark:border-slate-800">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               Controls &amp; Storage
             </h3>
             <div className="divide-y divide-slate-100 rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-              <label className="flex items-center justify-between gap-4 p-3.5">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-slate-900 dark:text-slate-100">
-                    <ShieldAlert className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                    Restrict Background Activity
+              {!isRealDevice && (
+                <label className="flex items-center justify-between gap-4 p-3.5">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-slate-900 dark:text-slate-100">
+                      <ShieldAlert className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                      Restrict Background Activity
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                      Stops non-protected workers and blocks future wake-ups in this snapshot.
+                    </p>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    Stops non-protected workers and blocks future wake-ups in this snapshot.
-                  </p>
-                </div>
-                <input
-                  type="checkbox"
-                  disabled={app.isSystem}
-                  checked={app.backgroundRestricted}
-                  onChange={() => onToggleRestrict(app.id)}
-                  className="h-4 w-4 shrink-0 rounded border-slate-300 accent-blue-600 disabled:opacity-40"
-                />
-              </label>
+                  <input
+                    type="checkbox"
+                    disabled={app.isSystem}
+                    checked={app.backgroundRestricted}
+                    onChange={() => onToggleRestrict(app.id)}
+                    className="h-4 w-4 shrink-0 rounded border-slate-300 accent-blue-600 disabled:opacity-40"
+                  />
+                </label>
+              )}
 
               <label className="flex items-center justify-between gap-4 p-3.5">
                 <div className="min-w-0">
@@ -376,7 +407,7 @@ export function AppDetailDrawer({
                     Keep Exempt from Clear All
                   </div>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    Preserves this app&apos;s background services and activity during bulk cleanup.
+                    Skips this app when running bulk background cleanup.
                   </p>
                 </div>
                 <input
@@ -388,9 +419,9 @@ export function AppDetailDrawer({
               </label>
 
               <div className="flex items-center justify-between p-3.5 text-xs">
-                <span className="text-slate-500 dark:text-slate-400">Persistent App Data</span>
+                <span className="text-slate-500 dark:text-slate-400">App &amp; Data Size</span>
                 <span className="font-mono text-slate-900 tabular-nums dark:text-slate-100">
-                  {formatMb(app.dataMb)} (preserved)
+                  {formatMb(app.dataMb)}
                 </span>
               </div>
             </div>
